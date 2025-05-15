@@ -9,8 +9,8 @@ Año de cursada: 2025
 ## Autores de la resolución
 
 - Brancato, Mateo Salvador
-    - **GitHub:** [Usuario_GitHub](Link_Usuario_GitHub)
-    - **Legajo:** _[completar]_
+    - **GitHub:** [MateooSB](https://github.com/MateooSB)
+    - **Legajo:** _[215.121-2]_
 - Cuccioletti Vega, Fernando Martin
     - **GitHub:** [Usuario_GitHub](Link_Usuario_GitHub)
     - **Legajo:** _[completar]_
