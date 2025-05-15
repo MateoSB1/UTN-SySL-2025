@@ -15,8 +15,8 @@ Año de cursada: 2025
     - **GitHub:** [Usuario_GitHub](Link_Usuario_GitHub)
     - **Legajo:** _[completar]_
 - Marzetti, Andrea Noemi
-    - **GitHub:** [Usuario_GitHub](Link_Usuario_GitHub)
-    - **Legajo:** _[completar]_
+    - **GitHub:** [andreamarzetti](https://github.com/andreamarzetti)
+    - **Legajo:** _[178.016-5]_
 - Rodriguez, Pablo Nicolas
     - **GitHub:** [Usuario_GitHub](Link_Usuario_GitHubz)
     - **Legajo:** _[completar]_
