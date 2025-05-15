@@ -1,0 +1,108 @@
+# Trabajo Práctico 01 - Módulo Stack
+
+## Equipo 06
+Curso: K2151  
+Año de cursada: 2025
+
+---
+
+## Autores de la resolución
+
+- Brancato, Mateo Salvador
+    - **GitHub:** [Usuario_GitHub](Link_Usuario_GitHub)
+    - **Legajo:** _[completar]_
+- Cuccioletti Vega, Fernando Martin
+    - **GitHub:** [Usuario_GitHub](Link_Usuario_GitHub)
+    - **Legajo:** _[completar]_
+- Marzetti, Andrea Noemi
+    - **GitHub:** [Usuario_GitHub](Link_Usuario_GitHub)
+    - **Legajo:** _[completar]_
+- Rodriguez, Pablo Nicolas
+    - **GitHub:** [Usuario_GitHub](Link_Usuario_GitHubz)
+    - **Legajo:** _[completar]_
+- Scatolon, Nicolas Martin
+    - **GitHub:** [nicoScatolon](https://github.com/nicoScatolon)
+    - **Legajo:** _[214.125-5]_
+- Zarate, Juan Cruz
+    - **GitHub:** [Usuario_GitHub](Link_Usuario_GitHub)
+    - **Legajo:** _[completar]_
+
+---
+
+## Enunciado
+
+### Objetivos
+
+Construir dos implementaciones del Módulo Stack de `int`s.
+
+### Temas
+
+- Módulos
+- Interfaz
+- Stack
+- Unit tests
+- `assert`
+- Reserva estática de memoria
+- Ocultamiento de información
+- Encapsulamiento
+- Precondiciones y poscondiciones
+- Call stack y heap
+- Reserva dinámica de memoria
+- Punteros
+- `malloc`, `free`
+
+### Tareas
+
+1. Analizar el stack de la sección 4.3 de [KR1988].
+2. Codificar la interfaz `StackModule.h` con las operaciones: Push, Pop, IsEmpty, IsFull.
+3. Documentar `StackModule.h` con pre y poscondiciones.
+4. Codificar los unit tests en `StackModuleTest.c`.
+5. Implementar una versión contigua y estática en `StackModuleContiguousStatic.c`.
+6. Probarla con `StackModuleTest.c`.
+7. Implementar una versión enlazada y dinámica en `StackModuleLinkedDynamic.c`.
+8. Probarla con `StackModuleTest.c`.
+9. Probar `StackDynamic.c` con `StackTest`.
+10. Construir un benchmark comparativo de tiempos de ejecución.
+11. Diseñar un Makefile para compilar ambas implementaciones y correr tests.
+12. Responder las siguientes preguntas:
+- ¿Cuál es la mejor implementación? Justifique.
+- ¿Qué cambios haría para evitar precondiciones? ¿Qué implicancia tiene?
+- ¿Cómo haría para que el stack sea genérico (no solo de `int`)?
+- ¿Cómo rediseñaría el módulo para permitir múltiples stacks?
+
+### Restricciones
+
+- En `StackModule.h`:
+    - Aplicar guardas de inclusión.
+    - Declarar `typedef int StackItem;`
+
+- En `StackModuleTest.c`:
+    - Incluir `assert.h` y utilizar `assert`.
+
+- En ambas implementaciones:
+    - Usar `static` para encapsulamiento.
+
+- Implementación contigua y estática:
+    - No usar índices, sí aritmética de punteros.
+    - Aplicar idiom para stacks.
+
+- Implementación enlazada y dinámica:
+    - Usar `malloc` y `free`.
+    - No usar `sizeof(tipo)`, solo `sizeof(expresion)`.
+
+---
+
+## Hipótesis de trabajo
+
+
+---
+
+## Contenido de la carpeta
+
+- `README.md`: integrantes y consigna.
+- `StackModule.h`: interfaz común.
+- `StackModuleTest.c`: archivo de pruebas.
+- `StackModuleContiguousStatic.c`: implementación contigua/estática.
+- `StackModuleLinkedDynamic.c`: implementación enlazada/dinámica.
+- `Makefile`: para compilar y correr tests.
+- `Resolucion.md`: respuestas a las consignas del punto 12 y tabla comparativa de tiempos.

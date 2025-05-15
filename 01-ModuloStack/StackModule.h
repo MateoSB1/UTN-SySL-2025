@@ -1,0 +1,4 @@
+#ifndef STACKMODULE_H
+#define STACKMODULE_H
+
+#endif //STACKMODULE_H

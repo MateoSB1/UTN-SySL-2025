@@ -1,0 +1,13 @@
+# Archivos temporales de compilación
+*.o
+*.obj
+*.exe
+*.out
+
+# Carpetas de IDE
+.idea/
+.vscode/
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db

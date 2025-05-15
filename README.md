@@ -1,1 +1,33 @@
-# Grupo 06 - K2151
+# SSL - Sintaxis y Semantica de los Lenguajes  
+- **Curso:** K2151  
+- **Año de cursada:** 2025  
+- **Equipo:** 06  
+---
+
+### Integrantes actualizados
+
+- Brancato, Mateo Salvador  
+  - **GitHub:** [Usuario_GitHub](Link_Usuario_GitHub)  
+  - **Legajo:** _[completar]_  
+- Cuccioletti Vega, Fernando Martin  
+  - **GitHub:** [Usuario_GitHub](Link_Usuario_GitHub)  
+  - **Legajo:** _[completar]_  
+- Marzetti, Andrea Noemi  
+  - **GitHub:** [Usuario_GitHub](Link_Usuario_GitHub)  
+  - **Legajo:** _[completar]_  
+- Rodriguez, Pablo Nicolas  
+  - **GitHub:** [Usuario_GitHub](Link_Usuario_GitHubz)  
+  - **Legajo:** _[completar]_  
+- Scatolon, Nicolas Martin  
+  - **GitHub:** [nicoScatolon](https://github.com/nicoScatolon)  
+  - **Legajo:** _[214.125-5]_  
+- Zarate, Juan Cruz  
+  - **GitHub:** [Usuario_GitHub](Link_Usuario_GitHub)  
+  - **Legajo:** _[completar]_
+
+---
+
+### Contenido
+
+- Trabajo practico 01: [Modulo Stack](01-ModuloStack/)
+
