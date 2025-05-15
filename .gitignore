@@ -1,8 +1,17 @@
+./01-ModuloStack/CMakeLists.txt
+
 # Archivos temporales de compilación
 *.o
 *.obj
 *.exe
 *.out
+
+# Archivos generados por CMake
+CMakeLists.txt.user
+CMakeLists.txt
+CMakeCache.txt
+CMakeFiles/
+cmake-build-*/
 
 # Carpetas de IDE
 .idea/
