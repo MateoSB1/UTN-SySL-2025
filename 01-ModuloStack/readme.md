@@ -24,8 +24,8 @@ Año de cursada: 2025
     - **GitHub:** [nicoScatolon](https://github.com/nicoScatolon)
     - **Legajo:** _[214.125-5]_
 - Zarate, Juan Cruz
-    - **GitHub:** [Usuario_GitHub](Link_Usuario_GitHub)
-    - **Legajo:** _[completar]_
+    - **GitHub:** [Juanter134](https://github.com/Juanter134)
+    - **Legajo:** _[214.254-5]_
 
 ---
 
