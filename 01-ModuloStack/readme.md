@@ -12,8 +12,8 @@ Año de cursada: 2025
     - **GitHub:** [MateooSB](https://github.com/MateooSB)
     - **Legajo:** _[215.121-2]_
 - Cuccioletti Vega, Fernando Martin
-    - **GitHub:** [Usuario_GitHub](Link_Usuario_GitHub)
-    - **Legajo:** _[completar]_
+    - **GitHub:** [fcucciolettivega](https://github.com/fcucciolettivega)
+    - **Legajo:** _[172.697-3]_
 - Marzetti, Andrea Noemi
     - **GitHub:** [andreamarzetti](https://github.com/andreamarzetti)
     - **Legajo:** _[178.016-5]_
