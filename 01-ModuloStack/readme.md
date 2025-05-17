@@ -99,10 +99,10 @@ Construir dos implementaciones del Módulo Stack de `int`s.
 
 ## Contenido de la carpeta
 
-- `README.md`: integrantes y consigna.
+- `readme.md`: integrantes y consigna.
 - `StackModule.h`: interfaz común.
 - `StackModuleTest.c`: archivo de pruebas.
 - `StackModuleContiguousStatic.c`: implementación contigua/estática.
 - `StackModuleLinkedDynamic.c`: implementación enlazada/dinámica.
 - `Makefile`: para compilar y correr tests.
-- `Resolucion.md`: respuestas a las consignas del punto 12 y tabla comparativa de tiempos.
+- `resolucion.md`: respuestas a las consignas del punto 12 y tabla comparativa de tiempos.

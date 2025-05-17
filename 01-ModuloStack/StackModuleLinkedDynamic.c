@@ -42,7 +42,8 @@ bool isEmpty(StackModule *stack){
     return stack->top == NULL;
 }
 
-bool isFull(StackModule *stack){
+bool isFull(StackModule* stack) {
+    printf("Aviso: isFull() llamado en una estructura dinamica. Siempre devuelve false (no aplica).\n");
     return false;   // al ser un stack dinámico realmente nunca se llenaría, a menos que se agote la memoria
 }
 

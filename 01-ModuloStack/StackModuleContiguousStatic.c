@@ -32,7 +32,7 @@ int pop(StackModule *stack) {
         stack->top--;
         return *(stack->top);
     } else {
-        fprintf(stderr, "Error: Pop de stack vacío\n");
+        fprintf(stderr, "Error: Pop de stack vacio\n");
         return -1; // Valor especial para indicar error
     }
 }
@@ -44,3 +44,5 @@ bool isEmpty(StackModule *stack) {
 bool isFull(StackModule *stack) {
     return stack->top == stack->end;
 }
+
+void freeStack(StackModule *stack){}

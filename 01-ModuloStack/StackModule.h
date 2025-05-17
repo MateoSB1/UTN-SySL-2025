@@ -17,6 +17,13 @@
  */
 typedef struct StackModule StackModule;
 
+
+/**
+ * @typedef StackItem
+ * @brief Definición del tipo de dato para elementos del stack:
+ */
+typedef int StackItem;
+
 /**
  * @brief Inicializa una nueva pila.
  * 
@@ -50,7 +57,7 @@ void push(StackModule *stack, int value);
  * @param stack Puntero a la pila.
  * @return int Valor que estaba en la cima de la pila.
  */
-int pop(StackModule *stack);
+StackItem pop(StackModule *stack);
 
 /**
  * @brief Verifica si la pila está vacía.
