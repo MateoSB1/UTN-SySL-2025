@@ -28,7 +28,7 @@ void push(StackModule *stack, int value){
 int pop(StackModule *stack){
     if(isEmpty(stack)){
         fprintf(stderr, "Error: Pop from empty stack\n");
-        exit(EXIT_FAILURE);
+        return -1; 
     }
 
     StackNode *aux = stack->top;

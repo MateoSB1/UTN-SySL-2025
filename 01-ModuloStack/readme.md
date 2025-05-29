@@ -53,17 +53,17 @@ Construir dos implementaciones del Módulo Stack de `int`s.
 
 ### Tareas
 
-1. Analizar el stack de la sección 4.3 de [KR1988].
-2. Codificar la interfaz `StackModule.h` con las operaciones: Push, Pop, IsEmpty, IsFull.
-3. Documentar `StackModule.h` con pre y poscondiciones.
-4. Codificar los unit tests en `StackModuleTest.c`.
-5. Implementar una versión contigua y estática en `StackModuleContiguousStatic.c`.
-6. Probarla con `StackModuleTest.c`.
-7. Implementar una versión enlazada y dinámica en `StackModuleLinkedDynamic.c`.
-8. Probarla con `StackModuleTest.c`.
-9. Probar `StackDynamic.c` con `StackTest`.
+1. Analizar el stack de la sección 4.3 de [KR1988]. ✅
+2. Codificar la interfaz `StackModule.h` con las operaciones: Push, Pop, IsEmpty, IsFull. ✅
+3. Documentar `StackModule.h` con pre y poscondiciones. ✅
+4. Codificar los unit tests en `StackModuleTest.c`. ✅
+5. Implementar una versión contigua y estática en `StackModuleContiguousStatic.c`. ✅
+6. Probarla con `StackModuleTest.c`. ✅
+7. Implementar una versión enlazada y dinámica en `StackModuleLinkedDynamic.c`. ✅
+8. Probarla con `StackModuleTest.c`. ✅
+9. Probar `StackDynamic.c` con `StackTest`. ❓
 10. Construir un benchmark comparativo de tiempos de ejecución.
-11. Diseñar un Makefile para compilar ambas implementaciones y correr tests.
+11. Diseñar un Makefile para compilar ambas implementaciones y correr tests. ✅
 12. Responder las siguientes preguntas:
 - ¿Cuál es la mejor implementación? Justifique.
 - ¿Qué cambios haría para evitar precondiciones? ¿Qué implicancia tiene?
@@ -106,3 +106,40 @@ Construir dos implementaciones del Módulo Stack de `int`s.
 - `StackModuleLinkedDynamic.c`: implementación enlazada/dinámica.
 - `Makefile`: para compilar y correr tests.
 - `resolucion.md`: respuestas a las consignas del punto 12 y tabla comparativa de tiempos.
+
+---
+# Tareas
+
+## Benchmark comparativo de tiempos de ejecución 
+En 10.000.000 ejecuciones:
+
+| Implementación           | Push (segundos) | Pop (segundos) |
+|--------------------------|--------|--------|
+| Contiguous Static Stack  |0.043000|0.036000|
+| Linked Dynamic Stack     |0.569000|0.469000|
+
+## Preguntas
+### ¿Cuál es la mejor implementación? Justifique.
+#### 💡 Contigua y Estática: Se recomienda la implementación si el objetivo es una solución simple, rápida y con límites bien definidos:
+
+- Es ideal para sistemas embebidos o de tiempo real donde se conoce el tamaño máximo del stack.
+- No necesita gestión dinámica de memoria, lo que reduce errores y simplifica el mantenimiento.
+
+#### 💡 Enlazada y Dinámica: Se recomienda la implementación si el objetivo es una solución flexible, escalable y reutilizable:
+
+- Permite múltiples pilas coexistiendo sin interferencia.
+- Se adapta a contextos donde no se conoce la cantidad de elementos a manejar previamente.
+- Es más adecuada para aplicaciones reales complejas.
+
+---
+
+**La mejor implementación es la enlazada y dinámica** porque permite mayor flexibilidad, múltiples instancias de pila, y escalabilidad sin límites rígidos de capacidad.
+> Aunque con mayor complejidad técnica, es la solución más robusta y reutilizable en proyectos medianos o grandes. Por el contrario, la versión estática es más adecuada para casos de uso simples o ambientes con restricciones de memoria estrictas.
+
+
+
+### ¿Qué cambios haría para evitar precondiciones? ¿Qué implicancia tiene?
+### ¿Cómo haría para que el stack sea genérico (no solo de `int`)?
+### ¿Cómo rediseñaría el módulo para permitir múltiples stacks?
+
+- **Conclusión:** -

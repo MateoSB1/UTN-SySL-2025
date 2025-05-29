@@ -1,7 +1,7 @@
 #include "StackModule.h"
 #include <stdio.h>
 
-#define STACK_SIZE 100
+#define STACK_SIZE 10000000
 
 struct StackModule {
     int *base;     // puntero al inicio del array

@@ -1,8 +1,10 @@
+#include "StackModule.h"
 #include <stdio.h>
 #include <assert.h>
-#include "StackModule.h"
+#include <time.h>
 
 #define TEST_STACK_CAPACITY 100
+#define TEST_STACK_CAPACITY 10000000
 
 void testPushAndPop(StackModule* stack) {
     printf("Test: push and pop\n");
@@ -37,22 +39,22 @@ void testIsFull(StackModule* stack) {
     // Verificamos si se llenó realmente
     if (!isFull(stack)) {
         printf("Aviso: isFull() devolvio false despues de empujar %d elementos.\n", TEST_STACK_CAPACITY);
-        printf("Esto indica que la estructura probablemente es dinámica y no tiene tope.\n");
+        printf("Esto indica que la estructura probablemente es dinamica y no tiene tope.\n");
         // Vaciamos y salimos del test
         while (!isEmpty(stack)) {
             pop(stack);
         }
-        return;
     }
-
     // Si se llenó, seguimos con los tests normales
-    assert(isFull(stack));
+    else {
+        assert(isFull(stack));
 
-    pop(stack);
-    assert(!isFull(stack));
-
-    while (!isEmpty(stack)) {
         pop(stack);
+        assert(!isFull(stack));
+
+        while (!isEmpty(stack)) {
+            pop(stack);
+        }
     }
 }
 
@@ -63,7 +65,38 @@ void testPopOnEmpty(StackModule* stack) {
     (void)result; // silencia warning si no se usa
 }
 
-void runAllTests() {
+void testBenchmarkPush(StackModule* stack) {
+    printf("Test: Benchmark Push\n");
+
+    clock_t inicio = clock();
+
+    for (int i = 0; i < TEST_STACK_CAPACITY; ++i) {
+
+        push(stack, i);
+    }
+
+    clock_t fin = clock();
+    double tiempo = (double)(fin - inicio) / CLOCKS_PER_SEC;
+    printf("Tiempo de push: %.6f segundos\n", tiempo);
+}
+
+void testBenchmarkPop(StackModule* stack) {
+    printf("Test: Benchmark Pop\n");
+    
+    clock_t inicio = clock();
+
+    for (int i = TEST_STACK_CAPACITY - 1; i >= 0; --i) {
+        if (pop(stack) != i) {
+            printf("Error: pop did not return expected value %d\n", i);
+        }
+    }
+
+    clock_t fin = clock();
+    double tiempo = (double)(fin - inicio) / CLOCKS_PER_SEC;
+    printf("Tiempo de pop: %.6f segundos\n", tiempo);
+}
+
+int main() {
     printf("Inicializando stack...\n");
     StackModule* stack = initialize();
 
@@ -72,12 +105,11 @@ void runAllTests() {
     testIsFull(stack);
     testPopOnEmpty(stack);
 
+    testBenchmarkPush(stack);
+    testBenchmarkPop(stack);
+
     freeStack(stack);
 
     printf("Todos los tests pasaron correctamente.\n");
-}
-
-int main() {
-    runAllTests();
     return 0;
 }

@@ -1,29 +1,21 @@
-COMPILADORES := gcc clang
+CC := gcc
 
-
-CompiladorAcutal := $(firstword $(foreach bin,$(COMPILADORES),\
-						$(if $(shell command -v $(bin) 2> /dev/null),$(bin))))
-
-.PHONY: clean
+.PHONY: clean Ambostests TestDinamico TestEstatico
 
 Ambostests:
 	$(MAKE) TestDinamico
 	$(MAKE) TestEstatico
 
 TestDinamico: StackModuleLinkedDynamic.c StackModuleTest.o StackModule.h
-	$(CompiladorAcutal) -c StackModuleLinkedDynamic.c
-	$(CompiladorAcutal) StackModuleLinkedDynamic.o StackModuleTest.o -o testDynamic.out
+	$(CC) -c StackModuleLinkedDynamic.c
+	$(CC) StackModuleLinkedDynamic.o StackModuleTest.o -o testDynamic.exe
 
 TestEstatico: StackModuleContiguousStatic.c StackModuleTest.o StackModule.h
-	$(CompiladorAcutal) -c StackModuleContiguousStatic.c
-	$(CompiladorAcutal) StackModuleContiguousStatic.o StackModuleTest.o -o testStatic.out
-	
+	$(CC) -c StackModuleContiguousStatic.c
+	$(CC) StackModuleContiguousStatic.o StackModuleTest.o -o testStatic.exe
+
 StackModuleTest.o : StackModuleTest.c StackModule.h	
-	$(CompiladorAcutal) -c StackModuleTest.c
+	$(CC) -c StackModuleTest.c
 
 clean:
-		rm -f StackModuleTest.o
-		rm -f testDynamic.out
-		rm -f testStatic.out
-		rm -f StackModuleContiguousStatic.o
-		rm -f StackModuleLinkedDynamic.o
+	del /Q StackModuleTest.o StackModuleContiguousStatic.o StackModuleLinkedDynamic.o testDynamic.exe testStatic.exe
