@@ -145,5 +145,8 @@ Modificaría funciones como pop() para que devuelvan un estado de éxito (boolea
 La implementación de un stack generico se puede realizar a través del uso de macros (#define) en los archivos de C de cada variante de los stacks. Esto se debe a que cada vez que se utiliza un macro, el compliador reemplaza la palabra definida y la reemplaza por la lógica dentro del lo escrito en el define.
 
 ### ¿Cómo rediseñaría el módulo para permitir múltiples stacks?
+Para permitir múltiples stacks, el módulo debe evitar el uso de variables `static` compartidas. En lugar de retornar una instancia fija, `initialize()` debe devolver un puntero a una nueva estructura `StackModule` reservada con `malloc`. Cada stack tendrá su propio bloque de memoria y datos independientes, incluso en la versión estática (manteniendo un array interno). Así se habilita la coexistencia de múltiples pilas sin interferencias, mejorando la reutilización y escalabilidad del módulo.
 
-- **Conclusión:** -
+
+## Conclusión:
+Este trabajo permitió implementar y comparar dos versiones del módulo Stack: una contigua y estática, y otra enlazada y dinámica. Se aplicaron conceptos clave como encapsulamiento, uso de punteros, memoria dinámica y pruebas unitarias. A través del benchmark, se evaluó el rendimiento de cada enfoque. Se diseñó una interfaz común, se resolvieron casos límite y se reflexionó sobre extensibilidad, como hacer el stack genérico o permitir múltiples instancias. El proyecto integró teoría y práctica, consolidando habilidades en programación en C.
