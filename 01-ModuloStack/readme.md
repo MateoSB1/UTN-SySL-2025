@@ -53,18 +53,17 @@ Construir dos implementaciones del Módulo Stack de `int`s.
 
 ### Tareas
 
-1. Analizar el stack de la sección 4.3 de [KR1988]. ✅
-2. Codificar la interfaz `StackModule.h` con las operaciones: Push, Pop, IsEmpty, IsFull. ✅
-3. Documentar `StackModule.h` con pre y poscondiciones. ✅
-4. Codificar los unit tests en `StackModuleTest.c`. ✅
-5. Implementar una versión contigua y estática en `StackModuleContiguousStatic.c`. ✅
-6. Probarla con `StackModuleTest.c`. ✅
-7. Implementar una versión enlazada y dinámica en `StackModuleLinkedDynamic.c`. ✅
-8. Probarla con `StackModuleTest.c`. ✅
-9. Probar `StackDynamic.c` con `StackTest`. ❓
-10. Construir un benchmark comparativo de tiempos de ejecución.
-11. Diseñar un Makefile para compilar ambas implementaciones y correr tests. ✅
-12. Responder las siguientes preguntas:
+1. Analizar el stack de la sección 4.3 de [KR1988]. 
+2. Codificar la interfaz `StackModule.h` con las operaciones: Push, Pop, IsEmpty, IsFull. 
+3. Documentar `StackModule.h` con pre y poscondiciones. 
+4. Codificar los unit tests en `StackModuleTest.c`. 
+5. Implementar una versión contigua y estática en `StackModuleContiguousStatic.c`. 
+6. Probarla con `StackModuleTest.c`.
+7. Implementar una versión enlazada y dinámica en `StackModuleLinkedDynamic.c`. 
+8. Probarla con `StackModuleTest.c`.  
+9. Construir un benchmark comparativo de tiempos de ejecución. 
+10. Diseñar un Makefile para compilar ambas implementaciones y correr tests.  
+11. Responder las siguientes preguntas:
 - ¿Cuál es la mejor implementación? Justifique.
 - ¿Qué cambios haría para evitar precondiciones? ¿Qué implicancia tiene?
 - ¿Cómo haría para que el stack sea genérico (no solo de `int`)?
@@ -93,7 +92,9 @@ Construir dos implementaciones del Módulo Stack de `int`s.
 ---
 
 ## Hipótesis de trabajo
+Definir una interfaz para dos implementaciones distintas permite aplicar el concepto de polimorfismo, lo que posibilita utilizar ambas implementaciones de forma intercambiable, a pesar de que cada una tenga un desarrollo interno diferente. 
 
+Por otro lado, realizar operaciones sobre vectores (estructuras contiguas y de tamaño fijo) ofrece menor flexibilidad que una implementación dinámica y enlazada, pero brinda una mayor velocidad de acceso. Esto se debe a que los vectores, al tener un espacio de memoria contiguo y conocido, permiten acceder rápidamente a cualquier posición. En cambio, en las estructuras dinámicas y enlazadas, cada nodo solo conoce la dirección del siguiente, lo que implica recorrer la estructura secuencialmente y hace más lenta y pesada operación.
 
 ---
 

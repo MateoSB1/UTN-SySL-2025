@@ -3,7 +3,6 @@
 #include <assert.h>
 #include <time.h>
 
-#define TEST_STACK_CAPACITY 100
 #define TEST_STACK_CAPACITY 10000000
 
 void testPushAndPop(StackModule* stack) {
