@@ -139,6 +139,8 @@ En 10.000.000 ejecuciones:
 
 
 ### ¿Qué cambios haría para evitar precondiciones? ¿Qué implicancia tiene?
+Modificaría funciones como pop() para que devuelvan un estado de éxito (booleano), obteniendo el valor a recuperar mediante un parámetro auxiliar pasado por referencia, en lugar de asumir condiciones previas (como que el stack no esté vacío). De esta manera se mejora la robustez, usabilidad y seguridad del módulo, permitiendo que los errores se manejen de forma controlada en vez de abortar el programa. Esto aumenta la confiabilidad general, especialmente en sistemas más grandes o reutilizables.
+
 ### ¿Cómo haría para que el stack sea genérico (no solo de `int`)?
 La implementación de un stack generico se puede realizar a través del uso de macros (#define) en los archivos de C de cada variante de los stacks. Esto se debe a que cada vez que se utiliza un macro, el compliador reemplaza la palabra definida y la reemplaza por la lógica dentro del lo escrito en el define.
 
