@@ -140,6 +140,8 @@ En 10.000.000 ejecuciones:
 
 ### ¿Qué cambios haría para evitar precondiciones? ¿Qué implicancia tiene?
 ### ¿Cómo haría para que el stack sea genérico (no solo de `int`)?
+La implementación de un stack generico se puede realizar a través del uso de macros (#define) en los archivos de C de cada variante de los stacks. Esto se debe a que cada vez que se utiliza un macro, el compliador reemplaza la palabra definida y la reemplaza por la lógica dentro del lo escrito en el define.
+
 ### ¿Cómo rediseñaría el módulo para permitir múltiples stacks?
 
 - **Conclusión:** -
