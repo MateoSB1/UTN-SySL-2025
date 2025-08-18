@@ -66,6 +66,9 @@ creado.
 
 ## Contenido de la carpeta
 
+## Grafo del Autómata Finito Determinístico
+
+![alt text](image.png)
 
 ---
 # Tareas
