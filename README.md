@@ -29,5 +29,6 @@
 
 ### Contenido
 
-- Trabajo practico 01: [Modulo Stack](01-ModuloStack/)
+- Trabajo Práctico 01: [Modulo Stack](01-ModuloStack/)
+- Trabajo Práctico 02: [Automata Finito Determinístico para Contantes Enteras](02-AFD%20para%20Constantes%20Enteras)
 

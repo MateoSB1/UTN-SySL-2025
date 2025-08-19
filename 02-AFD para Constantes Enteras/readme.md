@@ -65,6 +65,13 @@ creado.
 ---
 
 ## Contenido de la carpeta
+- `readme.md`: integrantes y consigna.
+- `main.h`: 
+- `main.c`: 
+- `Makefile`: 
+- `image.png`: 
+- `adf.dot`:
+
 
 ## Grafo del Autómata Finito Determinístico
 
