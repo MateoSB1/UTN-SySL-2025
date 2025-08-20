@@ -65,6 +65,13 @@ creado.
 ---
 
 ## Contenido de la carpeta
+- `readme.md`: integrantes y consigna.
+- `main.h`: 
+- `main.c`: 
+- `Makefile`: 
+- `image.png`: 
+- `adf.dot`:
+
 
 ## Autómata Finito Determinísto con matriz de transiciones y estado de rechazo de las Constantes Enteras de C
 
