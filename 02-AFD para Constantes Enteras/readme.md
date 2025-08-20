@@ -66,6 +66,26 @@ creado.
 
 ## Contenido de la carpeta
 
+## Autómata Finito Determinísto con matriz de transiciones y estado de rechazo de las Constantes Enteras de C
+
+![alt text](AFD_ConstEnt_C.png)
+
+# Matriz de transiciones:
+| TT | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | x,X | [a-fA-F] |
+|----|---|---|---|---|---|---|---|---|---|---|-----|----------|
+|q0- |q2 |q1 |q1 |q1 |q1 |q1 |q1 |q1 |q1 |q1 |q6   |q6        |
+|q1+ |q1 |q1 |q1 |q1 |q1 |q1 |q1 |q1 |q1 |q1 |q6   |q6        |
+|q2+ |q3 |q3 |q3 |q3 |q3 |q3 |q3 |q3 |q6 |q6 |q4   |q6        |
+|q3+ |q3 |q3 |q3 |q3 |q3 |q3 |q3 |q3 |q6 |q6 |q6   |q6        |
+|q4  |q5 |q5 |q5 |q5 |q5 |q5 |q5 |q5 |q5 |q5 |q6   |q5        |
+|q5+ |q5 |q5 |q5 |q5 |q5 |q5 |q5 |q5 |q5 |q5 |q6   |q5        |
+|q6  |q6 |q6 |q6 |q6 |q6 |q6 |q6 |q6 |q6 |q6 |q6   |q6        |
+
+Q={q0,q1,q2,q3,q4,q5,q6}
+Σ={0,1,2,3,4,5,6,7,8,9,x,X,a,A,b,B,c,C,d,D,e,E,f,F}
+q0=q0
+F⊆Q={q1,q2,q3,q5}
+
 ## Grafo del Autómata Finito Determinístico
 
 ![alt text](image.png)
