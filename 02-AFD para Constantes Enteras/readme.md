@@ -89,9 +89,13 @@ creado.
 |q6  |q6 |q6 |q6 |q6 |q6 |q6 |q6 |q6 |q6 |q6 |q6   |q6        |
 
 Q={q0,q1,q2,q3,q4,q5,q6}
+
 Σ={0,1,2,3,4,5,6,7,8,9,x,X,a,A,b,B,c,C,d,D,e,E,f,F}
+
 q0=q0
+
 F⊆Q={q1,q2,q3,q5}
+
 
 ## Grafo del Autómata Finito Determinístico
 
