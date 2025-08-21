@@ -68,6 +68,8 @@ creado.
 - `readme.md`: integrantes y consigna.
 - `main.h`: 
 - `main.c`: 
+- `afd.h`: 
+- `afd.c`: 
 - `Makefile`: 
 - `image.png`: 
 - `adf.dot`:
