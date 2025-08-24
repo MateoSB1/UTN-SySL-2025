@@ -22,6 +22,7 @@ digraph AFD {
     S0 -> S_ERR  [label="otro"];
 
     S_DEC -> S_DEC [label="'0'..'9'"];
+    S_DEC -> S_ERR [label="otro"];
 
     S_ZERO -> S_OCT   [label="'0'..'7'"];
     S_ZERO -> S_HEX_P [label="'x'|'X'"];

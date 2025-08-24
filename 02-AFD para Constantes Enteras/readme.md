@@ -68,7 +68,7 @@ creado.
 
 ## Grafo del Autómata Finito Determinístico
 
-![alt text](image.png)
+![Grafo AFD](afd.png)
 
 ---
 # Tareas
