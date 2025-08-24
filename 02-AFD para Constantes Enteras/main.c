@@ -1,0 +1,54 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "main.h"
+#include "afd.h"
+
+void leer_archivo(const char *path, void (*procesar_palabra)(const char*)) {
+    FILE *archivo = fopen(path, "r");
+    if (archivo == NULL) {
+        perror("Error al abrir el archivo");
+        exit(1);
+    }
+
+    int c;
+    char buffer[256];
+    int indice = 0;
+
+    while ((c = getc(archivo)) != EOF) {
+        if (c == ',') {
+            buffer[indice] = '\0';
+            procesar_palabra(buffer);
+            indice = 0;
+        } else if (c != '\n' && c != '\r' && c != ' ') {
+            buffer[indice++] = (char)c;
+        }
+    }
+
+    if (indice > 0) {
+        buffer[indice] = '\0';
+        procesar_palabra(buffer);
+    }
+
+    fclose(archivo);
+}
+
+// void imprimir_palabra(const char *palabra) {
+//     printf("Palabra leida: %s\n", palabra);
+// }
+
+void validar_palabra(const char *palabra) {
+    if (afd_es_constante_entera(palabra))
+        printf("%s es válida\n", palabra);
+    else
+        printf("%s es inválida\n", palabra);
+}
+
+int main(int argCte, char *argVec[]) {
+    if (argCte != 2) {
+        fprintf(stderr, "Uso: %s <archivo_entrada>\n", argVec[0]);
+        return 1;
+    }
+    leer_archivo(argVec[1], validar_palabra);
+    return 0;
+}
