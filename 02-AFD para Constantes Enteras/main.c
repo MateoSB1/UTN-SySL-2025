@@ -64,15 +64,7 @@ int main(int argCte, char *argVec[]) {
         return 1;
     }
 
-    const char *path = argVec[1];
-    FILE *f = fopen(path, "r");
-    if (!f) {
-        perror("Error al abrir archivo");
-        return 1;
-    }
-
     leer_archivo(argVec[1], validar_palabra);
 
-    fclose(f);
     return 0;
 }
