@@ -1,0 +1,41 @@
+// afd.dot
+digraph AFD {
+    rankdir=LR;
+    node [shape = circle, fontsize=12];
+
+    // Estados
+    S0 [label="S0 (inicio)", shape=circle];
+    S_DEC [label="S_DEC", shape=doublecircle];
+    S_ZERO [label="S_ZERO", shape=doublecircle];
+    S_OCT [label="S_OCT", shape=doublecircle];
+    S_HEX_P [label="S_HEX_P", shape=circle];
+    S_HEX [label="S_HEX", shape=doublecircle];
+    S_ERR [label="S_ERR", shape=circle, color=gray];
+
+    // Flecha de inicio
+    inicio [shape=point];
+    inicio -> S0;
+
+    // Transiciones con etiquetas explicativas
+    S0 -> S_ZERO [label="'0'"];
+    S0 -> S_DEC  [label="'1'..'9'"];
+    S0 -> S_ERR  [label="otro"];
+
+    S_DEC -> S_DEC [label="'0'..'9'"];
+    S_DEC -> S_ERR [label="otro"];
+
+    S_ZERO -> S_OCT   [label="'0'..'7'"];
+    S_ZERO -> S_HEX_P [label="'x'|'X'"];
+    S_ZERO -> S_ERR   [label="'8'|'9'|otro"];
+
+    S_OCT -> S_OCT [label="'0'..'7'"];
+    S_OCT -> S_ERR [label="'8'|'9'|x|X|letra|otro"];
+
+    S_HEX_P -> S_HEX [label="hex_digit (0-9,a-f,A-F)"];
+    S_HEX_P -> S_ERR [label="otro"];
+
+    S_HEX -> S_HEX [label="hex_digit (0-9,a-f,A-F)"];
+    S_HEX -> S_ERR [label="otro"];
+
+    S_ERR -> S_ERR [label="cualquiera"];
+}

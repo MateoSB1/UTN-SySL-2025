@@ -18,8 +18,8 @@ Año de cursada: 2025
     - **GitHub:** [andreamarzetti](https://github.com/andreamarzetti)
     - **Legajo:** _[178.016-5]_
 - Rodriguez, Pablo Nicolas
-    - **GitHub:** [Usuario_GitHub](Link_Usuario_GitHubz)
-    - **Legajo:** _[completar]_
+  - **GitHub:** [pablo-utn](https://github.com/pablo-utn)  
+  - **Legajo:** _[126.928-8]_  
 - Scatolon, Nicolas Martin
     - **GitHub:** [nicoScatolon](https://github.com/nicoScatolon)
     - **Legajo:** _[214.125-5]_
