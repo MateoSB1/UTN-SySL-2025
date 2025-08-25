@@ -35,12 +35,29 @@ static bool es_aceptacion(Estado q) {
     return (q == Q1 || q == Q2 || q == Q3 || q == Q5);
 }
 
-bool afd_es_constante_entera(const char *lexema) {
+// bool afd_es_constante_entera(const char *lexema) {
+//     Estado q = Q0;
+//     for (const char *p = lexema; *p; ++p) {
+//         Simbolo a = clasificar(*p);
+//         q = delta[q][a];
+//         if (q == Q6) break; // rechazo
+//     }
+//     return es_aceptacion(q);
+// }
+
+Categoria afd_categoria(const char *lexema) {
     Estado q = Q0;
     for (const char *p = lexema; *p; ++p) {
         Simbolo a = clasificar(*p);
         q = delta[q][a];
-        if (q == Q6) break; // rechazo
+        if (q == Q6) return CONST_INVALIDA;
     }
-    return es_aceptacion(q);
+
+    switch (q) {
+        case Q1: return CONST_DECIMAL;
+        case Q2: return CONST_CERO;
+        case Q3: return CONST_OCTAL;
+        case Q5: return CONST_HEXA;
+        default: return CONST_INVALIDA;
+    }
 }

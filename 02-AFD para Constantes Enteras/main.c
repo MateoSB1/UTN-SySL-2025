@@ -38,10 +38,24 @@ void leer_archivo(const char *path, void (*procesar_palabra)(const char*)) {
 // }
 
 void validar_palabra(const char *palabra) {
-    if (afd_es_constante_entera(palabra))
-        printf("%s es válida\n", palabra);
-    else
-        printf("%s es inválida\n", palabra);
+    Categoria cat = afd_categoria(palabra);
+    switch (cat) {
+        case CONST_DECIMAL:
+            printf("%s es decimal\n", palabra);
+            break;
+        case CONST_CERO:
+            printf("%s es cero\n", palabra);
+            break;
+        case CONST_OCTAL:
+            printf("%s es octal\n", palabra);
+            break;
+        case CONST_HEXA:
+            printf("%s es hexadecimal\n", palabra);
+            break;
+        default:
+            printf("%s es invalida\n", palabra);
+            break;
+    }
 }
 
 int main(int argCte, char *argVec[]) {
@@ -49,6 +63,16 @@ int main(int argCte, char *argVec[]) {
         fprintf(stderr, "Uso: %s <archivo_entrada>\n", argVec[0]);
         return 1;
     }
+
+    const char *path = argVec[1];
+    FILE *f = fopen(path, "r");
+    if (!f) {
+        perror("Error al abrir archivo");
+        return 1;
+    }
+
     leer_archivo(argVec[1], validar_palabra);
+
+    fclose(f);
     return 0;
 }
