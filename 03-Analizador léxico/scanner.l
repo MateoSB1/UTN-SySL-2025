@@ -126,13 +126,23 @@ ID_CONT     [a-zA-Z0-9_]
 [ \t\r]+                        { /* ignorar */ }
 
 /* -------------------------------
-   Errores léxicos básicos
+   Errores léxicos
    ------------------------------- */
+/* Constante octal inválida */
+0[0-7]*[89][0-9a-zA-Z_]*            { fprintf(stderr, "ERROR_LEXICO: Constante octal invalida '%s' en linea %d\n", yytext, line_num); exit(1); }
+/* Constante hexadecimal inválida */
+0[xX][0-9a-fA-F]*[0-9a-zA-Z_]+      { fprintf(stderr, "ERROR_LEXICO: Constante hexadecimal invalida '%s' en linea %d\n", yytext, line_num); exit(1); }
+/* Constante real inválida */
+{DIGIT}+"."{DIGIT}*[a-zA-Z_]+[0-9a-zA-Z_]* { fprintf(stderr, "ERROR_LEXICO: Constante real invalida '%s' en linea %d\n", yytext, line_num); exit(1); }
+/* Constante decimal inválida: dígito seguido de letra no permitida */
+{DIGIT}+([a-zA-Z][a-zA-Z0-9_]*)     { fprintf(stderr, "ERROR_LEXICO: Constante decimal invalida '%s' en linea %d\n", yytext, line_num); exit(1); }
 /* String o char sin cerrar */
-\"([^"\n]|\\.)*$                { fprintf(stderr, "ERROR_LEXICO: String sin cerrar '%s' en linea %d\n", yytext, line_num); exit(1); }
-\'([^'\n]|\\.)*$                { fprintf(stderr, "ERROR_LEXICO: Char sin cerrar '%s' en linea %d\n", yytext, line_num); exit(1); }
+\"([^"\n]|\\.)*$                    { fprintf(stderr, "ERROR_LEXICO: String sin cerrar '%s' en linea %d\n", yytext, line_num); exit(1); }
+\'([^'\n]|\\.)*$                    { fprintf(stderr, "ERROR_LEXICO: Char sin cerrar '%s' en linea %d\n", yytext, line_num); exit(1); }
+/* Comentario sin cerrar */
+"/*"([^*]|\*+[^*/])*$               { fprintf(stderr, "ERROR_LEXICO: Comentario '%s' sin cerrar en linea %d\n", yytext, line_num); exit(1); }
 /* Cualquier otro carácter inválido */
-.                               { fprintf(stderr, "ERROR_LEXICO: Caracter no reconocido '%s' en linea %d\n", yytext, line_num); exit(1); }
+.                                   { fprintf(stderr, "ERROR_LEXICO: Caracter no reconocido '%s' en linea %d\n", yytext, line_num); exit(1); }
 
 %%
 
