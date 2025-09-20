@@ -20,3 +20,9 @@ cmake-build-*/
 # Archivos de sistema
 .DS_Store
 Thumbs.db
+
+
+# Analizador lexico
+analizador
+scanner
+lex.yy.c
