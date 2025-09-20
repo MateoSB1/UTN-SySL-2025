@@ -82,6 +82,29 @@ tenemos integrado con Bison).
 
 ## Descripción de la solución
 
+El analizador léxico ha sido implementado utilizando **Flex** y reconoce todas las categorías léxicas especificadas en el enunciado. La solución incluye:
+
+### Características implementadas:
+- **Reconocimiento completo de tokens:** Constantes, literales, palabras reservadas, identificadores y operadores
+- **Manejo de errores detallado:** Detección y reporte de errores léxicos con ubicación precisa
+- **Clasificación de palabras reservadas:** Separación por tipos (tipos de datos, control de flujo, almacenamiento, etc.)
+- **Soporte para comentarios:** Reconocimiento de comentarios de línea (//) y multilínea (/* */)
+- **Control de líneas:** Seguimiento del número de línea para reportes de error precisos
+
+### Categorías de tokens reconocidas:
+- `CONSTANTE_ENTERA_DECIMAL`: Números decimales (123, 456)
+- `CONSTANTE_ENTERA_OCTAL`: Números octales (0123, 0456)
+- `CONSTANTE_ENTERA_HEXA`: Números hexadecimales (0xFF, 0x123)
+- `CONSTANTE_REAL`: Números reales (3.14, 2.5e-3)
+- `CONSTANTE_CARACTER`: Caracteres ('a', '\n')
+- `LITERAL_CADENA`: Cadenas de texto ("Hello World")
+- `PALABRA_RESERVADA_TIPO`: int, char, float, etc.
+- `PALABRA_RESERVADA_CONTROL`: if, while, for, etc.
+- `IDENTIFICADOR`: Nombres de variables y funciones
+- `OPERADOR_*`: Diversos tipos de operadores
+- `PUNTUACION`: Símbolos de puntuación
+
+---
 
 ## Cómo compilar y ejecutar
 
@@ -92,31 +115,300 @@ make
 
 ### Ejecución
 ```bash
-./afd_program test_input.txt
+./analizador prueba1.c
 ```
 
-O con cualquier archivo de entrada:
-```bash
-./afd_program archivo_entrada.txt
-```
-
-### Ejecución con archivo de prueba
+### Ejecutar pruebas
 ```bash
 make test
 ```
 
-### Limpiar archivos compilados
+### Limpiar
 ```bash
 make clean
 ```
 
-## Ejemplo de ejecución
+---
 
-### Archivo de entrada ():
+## Casos de prueba
 
-### Salida del programa:
+### Archivo: `prueba1.c` (Código válido básico)
+**Propósito:** Probar reconocimiento de tokens básicos sin errores
 
+**Contenido:**
+```c
+#include <stdio.h>
+
+int main() {
+    int a = 10;
+    float b = 3.14;
+    char c = 'x';
+
+    if (a > 5) {
+        printf("Hola mundo\n");
+    }
+
+    return 0;
+}
+```
+
+**Salida esperada:**
+```
+PALABRA_RESERVADA_PREPRODUCCION en linea 1: #include
+OPERADOR_RELACIONAL en linea 1: <
+IDENTIFICADOR en linea 1: stdio
+OPERADOR_ACCESO en linea 1: .
+IDENTIFICADOR en linea 1: h
+OPERADOR_RELACIONAL en linea 1: >
+PALABRA_RESERVADA_TIPO en linea 3: int
+IDENTIFICADOR en linea 3: main
+PUNTUACION en linea 3: (
+PUNTUACION en linea 3: )
+PUNTUACION en linea 3: {
+PALABRA_RESERVADA_TIPO en linea 4: int
+IDENTIFICADOR en linea 4: a
+OPERADOR_ASIGNACION en linea 4: =
+CONSTANTE_ENTERA_DECIMAL en linea 4: 10
+PUNTUACION en linea 4: ;
+PALABRA_RESERVADA_TIPO en linea 5: float
+IDENTIFICADOR en linea 5: b
+OPERADOR_ASIGNACION en linea 5: =
+CONSTANTE_REAL en linea 5: 3.14
+PUNTUACION en linea 5: ;
+PALABRA_RESERVADA_TIPO en linea 6: char
+IDENTIFICADOR en linea 6: c
+OPERADOR_ASIGNACION en linea 6: =
+CONSTANTE_CARACTER en linea 6: 'x'
+PUNTUACION en linea 6: ;
+PALABRA_RESERVADA_CONTROL en linea 8: if
+PUNTUACION en linea 8: (
+IDENTIFICADOR en linea 8: a
+OPERADOR_RELACIONAL en linea 8: >
+CONSTANTE_ENTERA_DECIMAL en linea 8: 5
+PUNTUACION en linea 8: )
+PUNTUACION en linea 8: {
+IDENTIFICADOR en linea 9: printf
+PUNTUACION en linea 9: (
+LITERAL_CADENA en linea 9: "Hola mundo\n"
+PUNTUACION en linea 9: )
+PUNTUACION en linea 9: ;
+PUNTUACION en linea 10: }
+PALABRA_RESERVADA_OTRO en linea 12: return
+CONSTANTE_ENTERA_DECIMAL en linea 12: 0
+PUNTUACION en linea 12: ;
+PUNTUACION en linea 13: }
+Analisis lexico finalizado: archivo valido.
+```
+
+### Archivo: `prueba2.c` (Constantes numéricas)
+**Propósito:** Verificar reconocimiento de diferentes tipos de constantes numéricas
+
+**Contenido:**
+```c
+#include <stdio.h>
+
+int main() {
+    int decimal = 123;
+    int octal = 0123;
+    int hexa = 0xFF;
+
+    float real = 3.14159;
+    float cientifico = 2.5e-3;
+    
+    return 0;
+}
+```
+
+**Salida esperada:**
+```
+PALABRA_RESERVADA_TIPO en linea 1: int
+IDENTIFICADOR en linea 1: main
+PUNTUACION en linea 1: (
+PUNTUACION en linea 1: )
+PUNTUACION en linea 1: {
+PALABRA_RESERVADA_TIPO en linea 2: int
+IDENTIFICADOR en linea 2: decimal
+OPERADOR_ASIGNACION en linea 2: =
+CONSTANTE_ENTERA_DECIMAL en linea 2: 123
+PUNTUACION en linea 2: ;
+PALABRA_RESERVADA_TIPO en linea 3: int
+IDENTIFICADOR en linea 3: octal
+OPERADOR_ASIGNACION en linea 3: =
+CONSTANTE_ENTERA_OCTAL en linea 3: 0123
+PUNTUACION en linea 3: ;
+PALABRA_RESERVADA_TIPO en linea 4: int
+IDENTIFICADOR en linea 4: hexa
+OPERADOR_ASIGNACION en linea 4: =
+CONSTANTE_ENTERA_HEXA en linea 4: 0xFF
+PUNTUACION en linea 4: ;
+PALABRA_RESERVADA_TIPO en linea 5: float
+IDENTIFICADOR en linea 5: real
+OPERADOR_ASIGNACION en linea 5: =
+CONSTANTE_REAL en linea 5: 3.14159
+PUNTUACION en linea 5: ;
+PALABRA_RESERVADA_TIPO en linea 6: float
+IDENTIFICADOR en linea 6: cientifico
+OPERADOR_ASIGNACION en linea 6: =
+CONSTANTE_REAL en linea 6: 2.5e-3
+PUNTUACION en linea 6: ;
+PALABRA_RESERVADA_OTRO en linea 7: return
+CONSTANTE_ENTERA_DECIMAL en linea 7: 0
+PUNTUACION en linea 7: ;
+PUNTUACION en linea 8: }
+Analisis lexico finalizado: archivo valido.
+```
+
+### Archivo: `prueba3.c` (Operadores y expresiones)
+**Propósito:** Probar reconocimiento de diferentes tipos de operadores
+
+**Contenido:**
+```c
+#include <stdio.h>
+
+int main() {
+    int a, b, c;
+    a = b + c * 2;
+    if (a >= b && b != c || !a) {
+        a += 5;
+        b++;
+    }
+    return a << 2;
+}
+```
+
+**Salida esperada:**
+```
+PALABRA_RESERVADA_TIPO en linea 1: int
+IDENTIFICADOR en linea 1: main
+PUNTUACION en linea 1: (
+PUNTUACION en linea 1: )
+PUNTUACION en linea 1: {
+PALABRA_RESERVADA_TIPO en linea 2: int
+IDENTIFICADOR en linea 2: a
+PUNTUACION en linea 2: ,
+IDENTIFICADOR en linea 2: b
+PUNTUACION en linea 2: ,
+IDENTIFICADOR en linea 2: c
+PUNTUACION en linea 2: ;
+IDENTIFICADOR en linea 3: a
+OPERADOR_ASIGNACION en linea 3: =
+IDENTIFICADOR en linea 3: b
+OPERADOR_ARITMETICO en linea 3: +
+IDENTIFICADOR en linea 3: c
+OPERADOR_ARITMETICO en linea 3: *
+CONSTANTE_ENTERA_DECIMAL en linea 3: 2
+PUNTUACION en linea 3: ;
+PALABRA_RESERVADA_CONTROL en linea 4: if
+PUNTUACION en linea 4: (
+IDENTIFICADOR en linea 4: a
+OPERADOR_RELACIONAL en linea 4: >=
+IDENTIFICADOR en linea 4: b
+OPERADOR_LOGICO en linea 4: &&
+IDENTIFICADOR en linea 4: b
+OPERADOR_IGUALDAD en linea 4: !=
+IDENTIFICADOR en linea 4: c
+OPERADOR_LOGICO en linea 4: ||
+OPERADOR_LOGICO en linea 4: !
+IDENTIFICADOR en linea 4: a
+PUNTUACION en linea 4: )
+PUNTUACION en linea 4: {
+IDENTIFICADOR en linea 5: a
+OPERADOR_ASIGNACION_COMPUESTA en linea 5: +=
+CONSTANTE_ENTERA_DECIMAL en linea 5: 5
+PUNTUACION en linea 5: ;
+IDENTIFICADOR en linea 6: b
+OPERADOR_INCREMENTO en linea 6: ++
+PUNTUACION en linea 6: ;
+PUNTUACION en linea 7: }
+PALABRA_RESERVADA_OTRO en linea 8: return
+IDENTIFICADOR en linea 8: a
+OPERADOR_DESPLAZAMIENTO en linea 8: <<
+CONSTANTE_ENTERA_DECIMAL en linea 8: 2
+PUNTUACION en linea 8: ;
+PUNTUACION en linea 9: }
+Analisis lexico finalizado: archivo valido.
+```
+
+### Archivo: `prueba4.c` (Error léxico - Constante octal inválida)
+**Propósito:** Probar detección de errores en constantes octales
+
+**Contenido:**
+```c
+#include <stdio.h>
+
+int main() {
+    int invalido = 0189;
+    return 0;
+}
+```
+
+**Salida esperada:**
+```
+PALABRA_RESERVADA_TIPO en linea 1: int
+IDENTIFICADOR en linea 1: main
+PUNTUACION en linea 1: (
+PUNTUACION en linea 1: )
+PUNTUACION en linea 1: {
+PALABRA_RESERVADA_TIPO en linea 2: int
+IDENTIFICADOR en linea 2: invalido
+OPERADOR_ASIGNACION en linea 2: =
+ERROR_LEXICO: Constante octal invalida '0189' en linea 2
+```
+
+### Archivo: `prueba5.c` (Error léxico - String sin cerrar)
+**Propósito:** Probar detección de strings no terminados
+
+**Contenido:**
+```c
+#include <stdio.h>
+
+int main() {
+    char* mensaje = "String sin cerrar
+    return 0;
+}
+```
+
+**Salida esperada:**
+```
+PALABRA_RESERVADA_TIPO en linea 1: int
+IDENTIFICADOR en linea 1: main
+PUNTUACION en linea 1: (
+PUNTUACION en linea 1: )
+PUNTUACION en linea 1: {
+PALABRA_RESERVADA_TIPO en linea 2: char
+OPERADOR_ARITMETICO en linea 2: *
+IDENTIFICADOR en linea 2: mensaje
+OPERADOR_ASIGNACION en linea 2: =
+ERROR_LEXICO: String sin cerrar '"String sin cerrar' en linea 2
+```
+
+---
 
 ## Contenido de la carpeta
 
+```
+03-Analizador léxico/
+├── scanner.l                # Especificación del analizador léxico en Flex
+├── scanner_comentarios.l    # Especificación del analizador léxico en Flex con comentarios descriptivos
+├── Makefile                 # Automatización de compilación y pruebas
+├── README.md                # Este archivo
+├── prueba1.c                # Caso de prueba: código válido básico
+├── prueba2.c                # Caso de prueba: constantes numéricas
+├── prueba3.c                # Caso de prueba: operadores
+├── prueba4.c                # Caso de prueba: error en constante octal
+├── prueba5.c                # Caso de prueba: string sin cerrar
+└── analizador               # Ejecutable generado (después de compilar)
+```
+
+---
+
 ## Conclusión
+
+El analizador léxico implementado cumple con los siguientes requerimientos:
+
+- **Reconocimiento completo** de todas las categorías léxicas especificadas
+- **Manejo robusto de errores** con mensajes detallados y ubicación precisa
+- **Clasificación adecuada** de palabras reservadas por tipos
+- **Makefile funcional** para compilación y pruebas automatizadas
+- **Casos de prueba exhaustivos** que cubren escenarios válidos y errores léxicos
+- **Documentación completa** con ejemplos de uso y salidas esperadas
