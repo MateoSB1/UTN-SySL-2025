@@ -9,8 +9,10 @@ int line_num = 1;
 %option noyywrap
 
 DIGIT       [0-9]
-NONZERO     [1-9]
+OCTAL_DIGIT [0-7]
 HEX_DIGIT   [0-9a-fA-F]
+HEX_PREFIX  [xX]
+NON_OCTAL_DIGIT [89]
 ID_START    [a-zA-Z_]
 ID_CONT     [a-zA-Z0-9_]
 
@@ -24,8 +26,8 @@ ID_CONT     [a-zA-Z0-9_]
 \"(\\.|[^\"\\])*\"              { printf("LITERAL_CADENA en linea %d: %s\n", line_num, yytext); }
 \'(\\.|[^'\\])\'                { printf("CONSTANTE_CARACTER en linea %d: %s\n", line_num, yytext); }
 {DIGIT}+"."{DIGIT}+([eE][+-]?{DIGIT}+)?   { printf("CONSTANTE_REAL en linea %d: %s\n", line_num, yytext); }
-0[xX]{HEX_DIGIT}+               { printf("CONSTANTE_ENTERA_HEXA en linea %d: %s\n", line_num, yytext); }
-0[0-7]+                         { printf("CONSTANTE_ENTERA_OCTAL en linea %d: %s\n", line_num, yytext); }
+0{HEX_PREFIX}{HEX_DIGIT}+       { printf("CONSTANTE_ENTERA_HEXA en linea %d: %s\n", line_num, yytext); }
+0{OCTAL_DIGIT}+                 { printf("CONSTANTE_ENTERA_OCTAL en linea %d: %s\n", line_num, yytext); }
 {DIGIT}+                        { printf("CONSTANTE_ENTERA_DECIMAL en linea %d: %s\n", line_num, yytext); }
 
 
@@ -87,10 +89,10 @@ ID_CONT     [a-zA-Z0-9_]
 [ \t\r]+                        { /* ignorar */ }
 
 
-0[0-7]*[89][0-9a-zA-Z_]*            { fprintf(stderr, "ERROR_LEXICO: Constante octal invalida '%s' en linea %d\n", yytext, line_num); exit(1); }
-0[xX][0-9a-fA-F]*[0-9a-zA-Z_]+      { fprintf(stderr, "ERROR_LEXICO: Constante hexadecimal invalida '%s' en linea %d\n", yytext, line_num); exit(1); }
-{DIGIT}+"."{DIGIT}*[a-zA-Z_]+[0-9a-zA-Z_]* { fprintf(stderr, "ERROR_LEXICO: Constante real invalida '%s' en linea %d\n", yytext, line_num); exit(1); }
-{DIGIT}+([a-zA-Z][a-zA-Z0-9_]*)     { fprintf(stderr, "ERROR_LEXICO: Constante decimal invalida '%s' en linea %d\n", yytext, line_num); exit(1); }
+0{OCTAL_DIGIT}*{NON_OCTAL_DIGIT}{ID_CONT}*        { fprintf(stderr, "ERROR_LEXICO: Constante octal invalida '%s' en linea %d\n", yytext, line_num); exit(1); }
+0{HEX_PREFIX}{HEX_DIGIT}*{ID_CONT}+         { fprintf(stderr, "ERROR_LEXICO: Constante hexadecimal invalida '%s' en linea %d\n", yytext, line_num); exit(1); }
+{DIGIT}+"."{DIGIT}*{ID_START}+{ID_CONT}* { fprintf(stderr, "ERROR_LEXICO: Constante real invalida '%s' en linea %d\n", yytext, line_num); exit(1); }
+{DIGIT}+({ID_START}{ID_CONT}*)     { fprintf(stderr, "ERROR_LEXICO: Constante decimal invalida '%s' en linea %d\n", yytext, line_num); exit(1); }
 \"([^"\n]|\\.)*$                    { fprintf(stderr, "ERROR_LEXICO: String sin cerrar '%s' en linea %d\n", yytext, line_num); exit(1); }
 \'([^'\n]|\\.)*$                    { fprintf(stderr, "ERROR_LEXICO: Char sin cerrar '%s' en linea %d\n", yytext, line_num); exit(1); }
 "/*"([^*]|\*+[^*/])*$               { fprintf(stderr, "ERROR_LEXICO: Comentario '%s' sin cerrar en linea %d\n", yytext, line_num); exit(1); }
