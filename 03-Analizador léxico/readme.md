@@ -221,40 +221,46 @@ int main() {
 
 **Salida esperada:**
 ```
-PALABRA_RESERVADA_TIPO en linea 1: int
-IDENTIFICADOR en linea 1: main
-PUNTUACION en linea 1: (
-PUNTUACION en linea 1: )
-PUNTUACION en linea 1: {
-PALABRA_RESERVADA_TIPO en linea 2: int
-IDENTIFICADOR en linea 2: decimal
-OPERADOR_ASIGNACION en linea 2: =
-CONSTANTE_ENTERA_DECIMAL en linea 2: 123
-PUNTUACION en linea 2: ;
+PALABRA_RESERVADA_PREPRODUCCION en linea 1: #include
+OPERADOR_RELACIONAL en linea 1: <
+IDENTIFICADOR en linea 1: stdio
+OPERADOR_ACCESO en linea 1: .
+IDENTIFICADOR en linea 1: h
+OPERADOR_RELACIONAL en linea 1: >
 PALABRA_RESERVADA_TIPO en linea 3: int
-IDENTIFICADOR en linea 3: octal
-OPERADOR_ASIGNACION en linea 3: =
-CONSTANTE_ENTERA_OCTAL en linea 3: 0123
-PUNTUACION en linea 3: ;
+IDENTIFICADOR en linea 3: main
+PUNTUACION en linea 3: (
+PUNTUACION en linea 3: )
+PUNTUACION en linea 3: {
 PALABRA_RESERVADA_TIPO en linea 4: int
-IDENTIFICADOR en linea 4: hexa
+IDENTIFICADOR en linea 4: decimal
 OPERADOR_ASIGNACION en linea 4: =
-CONSTANTE_ENTERA_HEXA en linea 4: 0xFF
+CONSTANTE_ENTERA_DECIMAL en linea 4: 123
 PUNTUACION en linea 4: ;
-PALABRA_RESERVADA_TIPO en linea 5: float
-IDENTIFICADOR en linea 5: real
+PALABRA_RESERVADA_TIPO en linea 5: int
+IDENTIFICADOR en linea 5: octal
 OPERADOR_ASIGNACION en linea 5: =
-CONSTANTE_REAL en linea 5: 3.14159
+CONSTANTE_ENTERA_OCTAL en linea 5: 0123
 PUNTUACION en linea 5: ;
-PALABRA_RESERVADA_TIPO en linea 6: float
-IDENTIFICADOR en linea 6: cientifico
+PALABRA_RESERVADA_TIPO en linea 6: int
+IDENTIFICADOR en linea 6: hexa
 OPERADOR_ASIGNACION en linea 6: =
-CONSTANTE_REAL en linea 6: 2.5e-3
+CONSTANTE_ENTERA_HEXA en linea 6: 0xFF
 PUNTUACION en linea 6: ;
-PALABRA_RESERVADA_OTRO en linea 7: return
-CONSTANTE_ENTERA_DECIMAL en linea 7: 0
-PUNTUACION en linea 7: ;
-PUNTUACION en linea 8: }
+PALABRA_RESERVADA_TIPO en linea 8: float
+IDENTIFICADOR en linea 8: real
+OPERADOR_ASIGNACION en linea 8: =
+CONSTANTE_REAL en linea 8: 3.14159
+PUNTUACION en linea 8: ;
+PALABRA_RESERVADA_TIPO en linea 9: float
+IDENTIFICADOR en linea 9: cientifico
+OPERADOR_ASIGNACION en linea 9: =
+CONSTANTE_REAL en linea 9: 2.5e-3
+PUNTUACION en linea 9: ;
+PALABRA_RESERVADA_OTRO en linea 11: return
+CONSTANTE_ENTERA_DECIMAL en linea 11: 0
+PUNTUACION en linea 11: ;
+PUNTUACION en linea 12: }
 Analisis lexico finalizado: archivo valido.
 ```
 
@@ -278,54 +284,60 @@ int main() {
 
 **Salida esperada:**
 ```
-PALABRA_RESERVADA_TIPO en linea 1: int
-IDENTIFICADOR en linea 1: main
-PUNTUACION en linea 1: (
-PUNTUACION en linea 1: )
-PUNTUACION en linea 1: {
-PALABRA_RESERVADA_TIPO en linea 2: int
-IDENTIFICADOR en linea 2: a
-PUNTUACION en linea 2: ,
-IDENTIFICADOR en linea 2: b
-PUNTUACION en linea 2: ,
-IDENTIFICADOR en linea 2: c
-PUNTUACION en linea 2: ;
-IDENTIFICADOR en linea 3: a
-OPERADOR_ASIGNACION en linea 3: =
-IDENTIFICADOR en linea 3: b
-OPERADOR_ARITMETICO en linea 3: +
-IDENTIFICADOR en linea 3: c
-OPERADOR_ARITMETICO en linea 3: *
-CONSTANTE_ENTERA_DECIMAL en linea 3: 2
-PUNTUACION en linea 3: ;
-PALABRA_RESERVADA_CONTROL en linea 4: if
-PUNTUACION en linea 4: (
+PALABRA_RESERVADA_PREPRODUCCION en linea 1: #include
+OPERADOR_RELACIONAL en linea 1: <
+IDENTIFICADOR en linea 1: stdio
+OPERADOR_ACCESO en linea 1: .
+IDENTIFICADOR en linea 1: h
+OPERADOR_RELACIONAL en linea 1: >
+PALABRA_RESERVADA_TIPO en linea 3: int
+IDENTIFICADOR en linea 3: main
+PUNTUACION en linea 3: (
+PUNTUACION en linea 3: )
+PUNTUACION en linea 3: {
+PALABRA_RESERVADA_TIPO en linea 4: int
 IDENTIFICADOR en linea 4: a
-OPERADOR_RELACIONAL en linea 4: >=
+PUNTUACION en linea 4: ,
 IDENTIFICADOR en linea 4: b
-OPERADOR_LOGICO en linea 4: &&
-IDENTIFICADOR en linea 4: b
-OPERADOR_IGUALDAD en linea 4: !=
+PUNTUACION en linea 4: ,
 IDENTIFICADOR en linea 4: c
-OPERADOR_LOGICO en linea 4: ||
-OPERADOR_LOGICO en linea 4: !
-IDENTIFICADOR en linea 4: a
-PUNTUACION en linea 4: )
-PUNTUACION en linea 4: {
+PUNTUACION en linea 4: ;
 IDENTIFICADOR en linea 5: a
-OPERADOR_ASIGNACION_COMPUESTA en linea 5: +=
-CONSTANTE_ENTERA_DECIMAL en linea 5: 5
+OPERADOR_ASIGNACION en linea 5: =
+IDENTIFICADOR en linea 5: b
+OPERADOR_ARITMETICO en linea 5: +
+IDENTIFICADOR en linea 5: c
+OPERADOR_ARITMETICO en linea 5: *
+CONSTANTE_ENTERA_DECIMAL en linea 5: 2
 PUNTUACION en linea 5: ;
+PALABRA_RESERVADA_CONTROL en linea 6: if
+PUNTUACION en linea 6: (
+IDENTIFICADOR en linea 6: a
+OPERADOR_RELACIONAL en linea 6: >=
 IDENTIFICADOR en linea 6: b
-OPERADOR_INCREMENTO en linea 6: ++
-PUNTUACION en linea 6: ;
-PUNTUACION en linea 7: }
-PALABRA_RESERVADA_OTRO en linea 8: return
-IDENTIFICADOR en linea 8: a
-OPERADOR_DESPLAZAMIENTO en linea 8: <<
-CONSTANTE_ENTERA_DECIMAL en linea 8: 2
+OPERADOR_LOGICO en linea 6: &&
+IDENTIFICADOR en linea 6: b
+OPERADOR_IGUALDAD en linea 6: !=
+IDENTIFICADOR en linea 6: c
+OPERADOR_LOGICO en linea 6: ||
+OPERADOR_LOGICO en linea 6: !
+IDENTIFICADOR en linea 6: a
+PUNTUACION en linea 6: )
+PUNTUACION en linea 6: {
+IDENTIFICADOR en linea 7: a
+OPERADOR_ASIGNACION_COMPUESTA en linea 7: +=
+CONSTANTE_ENTERA_DECIMAL en linea 7: 5
+PUNTUACION en linea 7: ;
+IDENTIFICADOR en linea 8: b
+OPERADOR_INCREMENTO en linea 8: ++
 PUNTUACION en linea 8: ;
 PUNTUACION en linea 9: }
+PALABRA_RESERVADA_OTRO en linea 10: return
+IDENTIFICADOR en linea 10: a
+OPERADOR_DESPLAZAMIENTO en linea 10: <<
+CONSTANTE_ENTERA_DECIMAL en linea 10: 2
+PUNTUACION en linea 10: ;
+PUNTUACION en linea 11: }
 Analisis lexico finalizado: archivo valido.
 ```
 
@@ -344,15 +356,21 @@ int main() {
 
 **Salida esperada:**
 ```
-PALABRA_RESERVADA_TIPO en linea 1: int
-IDENTIFICADOR en linea 1: main
-PUNTUACION en linea 1: (
-PUNTUACION en linea 1: )
-PUNTUACION en linea 1: {
-PALABRA_RESERVADA_TIPO en linea 2: int
-IDENTIFICADOR en linea 2: invalido
-OPERADOR_ASIGNACION en linea 2: =
-ERROR_LEXICO: Constante octal invalida '0189' en linea 2
+PALABRA_RESERVADA_PREPRODUCCION en linea 1: #include
+OPERADOR_RELACIONAL en linea 1: <
+IDENTIFICADOR en linea 1: stdio
+OPERADOR_ACCESO en linea 1: .
+IDENTIFICADOR en linea 1: h
+OPERADOR_RELACIONAL en linea 1: >
+PALABRA_RESERVADA_TIPO en linea 3: int
+IDENTIFICADOR en linea 3: main
+PUNTUACION en linea 3: (
+PUNTUACION en linea 3: )
+PUNTUACION en linea 3: {
+PALABRA_RESERVADA_TIPO en linea 4: int
+IDENTIFICADOR en linea 4: invalido
+OPERADOR_ASIGNACION en linea 4: =
+ERROR_LEXICO: Constante octal invalida '0189' en linea 4
 ```
 
 ### Archivo: `prueba5.c` (Error léxico - String sin cerrar)
@@ -370,16 +388,22 @@ int main() {
 
 **Salida esperada:**
 ```
-PALABRA_RESERVADA_TIPO en linea 1: int
-IDENTIFICADOR en linea 1: main
-PUNTUACION en linea 1: (
-PUNTUACION en linea 1: )
-PUNTUACION en linea 1: {
-PALABRA_RESERVADA_TIPO en linea 2: char
-OPERADOR_ARITMETICO en linea 2: *
-IDENTIFICADOR en linea 2: mensaje
-OPERADOR_ASIGNACION en linea 2: =
-ERROR_LEXICO: String sin cerrar '"String sin cerrar' en linea 2
+PALABRA_RESERVADA_PREPRODUCCION en linea 1: #include
+OPERADOR_RELACIONAL en linea 1: <
+IDENTIFICADOR en linea 1: stdio
+OPERADOR_ACCESO en linea 1: .
+IDENTIFICADOR en linea 1: h
+OPERADOR_RELACIONAL en linea 1: >
+PALABRA_RESERVADA_TIPO en linea 3: int
+IDENTIFICADOR en linea 3: main
+PUNTUACION en linea 3: (
+PUNTUACION en linea 3: )
+PUNTUACION en linea 3: {
+PALABRA_RESERVADA_TIPO en linea 4: char
+OPERADOR_ARITMETICO en linea 4: *
+IDENTIFICADOR en linea 4: mensaje
+OPERADOR_ASIGNACION en linea 4: =
+ERROR_LEXICO: String sin cerrar '"String sin cerrar' en linea 4
 ```
 
 ---
