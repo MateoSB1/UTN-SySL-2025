@@ -1,7 +1,7 @@
 CC = gcc
 FLEX = flex
 EXECUTABLE = analizador
-TEST_FILES = prueba1.c prueba2.c prueba3.c prueba4.c prueba5.c
+TEST_FILES = prueba1.c prueba2.c prueba3.c prueba4.c prueba5.c prueba6.c
 
 all: $(EXECUTABLE)
 

@@ -406,6 +406,73 @@ OPERADOR_ASIGNACION en linea 4: =
 ERROR_LEXICO: String sin cerrar '"String sin cerrar' en linea 4
 ```
 
+### Archivo: `prueba6.c` (Caracteres no pertenecientes al español)
+**Propósito:** Probar reconocimiento de caracteres de otros idiomas sin errores
+**Contenido:**
+```c
+#include <stdio.h>
+
+int main() {
+    char* caracterRaro1 = "Привет, мир";
+    char* caracterRaro2 = "こんにちは世界";
+    char* caracterRaro3 = "há maçãs";
+    char* caracterRaro4 = "გამარჯობა სამყარო";
+    char* caracterRaro5 = "γεια σου κόσμε";
+
+    return 0;
+}
+```
+
+**Salida esperada:**
+```
+PALABRA_RESERVADA_PREPRODUCCION en linea 1: #include
+OPERADOR_RELACIONAL en linea 1: <
+IDENTIFICADOR en linea 1: stdio
+OPERADOR_ACCESO en linea 1: .
+IDENTIFICADOR en linea 1: h
+OPERADOR_RELACIONAL en linea 1: >
+PALABRA_RESERVADA_TIPO en linea 3: int
+IDENTIFICADOR en linea 3: main
+PUNTUACION en linea 3: (
+PUNTUACION en linea 3: )
+PUNTUACION en linea 3: {
+PALABRA_RESERVADA_TIPO en linea 4: char
+OPERADOR_ARITMETICO en linea 4: *
+IDENTIFICADOR en linea 4: caracterRaro1
+OPERADOR_ASIGNACION en linea 4: =
+LITERAL_CADENA en linea 4: "Привет, мир"
+PUNTUACION en linea 4: ;
+PALABRA_RESERVADA_TIPO en linea 5: char
+OPERADOR_ARITMETICO en linea 5: *
+IDENTIFICADOR en linea 5: caracterRaro2
+OPERADOR_ASIGNACION en linea 5: =
+LITERAL_CADENA en linea 5: "こんにちは世界"
+PUNTUACION en linea 5: ;
+PALABRA_RESERVADA_TIPO en linea 6: char
+OPERADOR_ARITMETICO en linea 6: *
+IDENTIFICADOR en linea 6: caracterRaro3
+OPERADOR_ASIGNACION en linea 6: =
+LITERAL_CADENA en linea 6: "há maçãs"
+PUNTUACION en linea 6: ;
+PALABRA_RESERVADA_TIPO en linea 7: char
+OPERADOR_ARITMETICO en linea 7: *
+IDENTIFICADOR en linea 7: caracterRaro4
+OPERADOR_ASIGNACION en linea 7: =
+LITERAL_CADENA en linea 7: "გამარჯობა სამყარო"
+PUNTUACION en linea 7: ;
+PALABRA_RESERVADA_TIPO en linea 8: char
+OPERADOR_ARITMETICO en linea 8: *
+IDENTIFICADOR en linea 8: caracterRaro5
+OPERADOR_ASIGNACION en linea 8: =
+LITERAL_CADENA en linea 8: "γεια σου κόσμε"
+PUNTUACION en linea 8: ;
+PALABRA_RESERVADA_OTRO en linea 10: return
+CONSTANTE_ENTERA_DECIMAL en linea 10: 0
+PUNTUACION en linea 10: ;
+PUNTUACION en linea 11: }
+Analisis lexico finalizado: archivo valido.
+```
+
 ---
 
 ## Contenido de la carpeta
@@ -421,6 +488,7 @@ ERROR_LEXICO: String sin cerrar '"String sin cerrar' en linea 4
 ├── prueba3.c                # Caso de prueba: operadores
 ├── prueba4.c                # Caso de prueba: error en constante octal
 ├── prueba5.c                # Caso de prueba: string sin cerrar
+├── prueba6.c                # Caso de prueba: caracteres no presentes en el español
 └── analizador               # Ejecutable generado (después de compilar)
 ```
 
