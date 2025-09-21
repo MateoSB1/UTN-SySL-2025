@@ -7,7 +7,7 @@ all: $(EXECUTABLE)
 
 $(EXECUTABLE): scanner.l
 	$(FLEX) scanner.l
-	$(CC) lex.yy.c -lfl -o $(EXECUTABLE)
+	$(CC) lex.yy.c -o $(EXECUTABLE)
 
 test: $(EXECUTABLE)
 	@for file in $(TEST_FILES); do \
