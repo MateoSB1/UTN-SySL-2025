@@ -20,15 +20,11 @@ ID_CONT     [a-zA-Z0-9_]
 
 \n                              { line_num++; }
 "//"[^\n]*                      { /* comentario de línea */ }
-"/*"([^*]|\*+[^*/])*\*+"/"      { /* comentario multilínea */ }
+"/*"([^*]|\*+[^*/])*\*+\/       { /* comentario multilínea */ }
 
 
 \"(\\.|[^\"\\])*\"              { printf("LITERAL_CADENA en linea %d: %s\n", line_num, yytext); }
 \'(\\.|[^'\\])\'                { printf("CONSTANTE_CARACTER en linea %d: %s\n", line_num, yytext); }
-{DIGIT}+"."{DIGIT}+([eE][+-]?{DIGIT}+)?   { printf("CONSTANTE_REAL en linea %d: %s\n", line_num, yytext); }
-0{HEX_PREFIX}{HEX_DIGIT}+       { printf("CONSTANTE_ENTERA_HEXA en linea %d: %s\n", line_num, yytext); }
-0{OCTAL_DIGIT}+                 { printf("CONSTANTE_ENTERA_OCTAL en linea %d: %s\n", line_num, yytext); }
-{DIGIT}+                        { printf("CONSTANTE_ENTERA_DECIMAL en linea %d: %s\n", line_num, yytext); }
 
 
 "int"       { printf("PALABRA_RESERVADA_TIPO en linea %d: %s\n", line_num, yytext); }
@@ -70,7 +66,7 @@ ID_CONT     [a-zA-Z0-9_]
 "#endif"    { printf("PALABRA_RESERVADA_PREPRODUCCION en linea %d: %s\n", line_num, yytext); }
 
 
-{ID_START}{ID_CONT}*            { printf("IDENTIFICADOR en linea %d: %s\n", line_num, yytext); }
+{ID_START}{ID_CONT}*             { printf("IDENTIFICADOR en linea %d: %s\n", line_num, yytext); }
 "+"|"-"|"*"|"/"|"%"              { printf("OPERADOR_ARITMETICO en linea %d: %s\n", line_num, yytext); }
 "++"|"--"                        { printf("OPERADOR_INCREMENTO en linea %d: %s\n", line_num, yytext); }
 "="                              { printf("OPERADOR_ASIGNACION en linea %d: %s\n", line_num, yytext); }
@@ -88,15 +84,21 @@ ID_CONT     [a-zA-Z0-9_]
 
 [ \t\r]+                        { /* ignorar */ }
 
+{DIGIT}+"."{DIGIT}+([eE][+-]?{DIGIT}+)?     { printf("CONSTANTE_REAL en linea %d: %s\n", line_num, yytext); }
+0{HEX_PREFIX}{HEX_DIGIT}+                   { printf("CONSTANTE_ENTERA_HEXA en linea %d: %s\n", line_num, yytext); }
+0{OCTAL_DIGIT}+                             { printf("CONSTANTE_ENTERA_OCTAL en linea %d: %s\n", line_num, yytext); }
 
-0{OCTAL_DIGIT}*{NON_OCTAL_DIGIT}{ID_CONT}*        { fprintf(stderr, "ERROR_LEXICO: Constante octal invalida '%s' en linea %d\n", yytext, line_num); exit(1); }
+0{OCTAL_DIGIT}*{NON_OCTAL_DIGIT}{ID_CONT}*  { fprintf(stderr, "ERROR_LEXICO: Constante octal invalida '%s' en linea %d\n", yytext, line_num); exit(1); }
 0{HEX_PREFIX}{HEX_DIGIT}*{ID_CONT}+         { fprintf(stderr, "ERROR_LEXICO: Constante hexadecimal invalida '%s' en linea %d\n", yytext, line_num); exit(1); }
-{DIGIT}+"."{DIGIT}*{ID_START}+{ID_CONT}* { fprintf(stderr, "ERROR_LEXICO: Constante real invalida '%s' en linea %d\n", yytext, line_num); exit(1); }
-{DIGIT}+({ID_START}{ID_CONT}*)     { fprintf(stderr, "ERROR_LEXICO: Constante decimal invalida '%s' en linea %d\n", yytext, line_num); exit(1); }
-\"([^"\n]|\\.)*$                    { fprintf(stderr, "ERROR_LEXICO: String sin cerrar '%s' en linea %d\n", yytext, line_num); exit(1); }
-\'([^'\n]|\\.)*$                    { fprintf(stderr, "ERROR_LEXICO: Char sin cerrar '%s' en linea %d\n", yytext, line_num); exit(1); }
-"/*"([^*]|\*+[^*/])*$               { fprintf(stderr, "ERROR_LEXICO: Comentario '%s' sin cerrar en linea %d\n", yytext, line_num); exit(1); }
-.                                   { fprintf(stderr, "ERROR_LEXICO: Caracter no reconocido '%s' en linea %d\n", yytext, line_num); exit(1); }
+{DIGIT}+"."{DIGIT}*{ID_START}+{ID_CONT}*    { fprintf(stderr, "ERROR_LEXICO: Constante real invalida '%s' en linea %d\n", yytext, line_num); exit(1); }
+{DIGIT}+({ID_START}{ID_CONT}*)              { fprintf(stderr, "ERROR_LEXICO: Constante decimal invalida '%s' en linea %d\n", yytext, line_num); exit(1); }
+
+{DIGIT}+                                    { printf("CONSTANTE_ENTERA_DECIMAL en linea %d: %s\n", line_num, yytext); }
+
+\"([^"\n]|\\.)*$                            { fprintf(stderr, "ERROR_LEXICO: String sin cerrar '%s' en linea %d\n", yytext, line_num); exit(1); }
+\'([^'\n]|\\.)*$                            { fprintf(stderr, "ERROR_LEXICO: Char sin cerrar '%s' en linea %d\n", yytext, line_num); exit(1); }
+"/*"([^*]|\*+[^*/])*$                       { fprintf(stderr, "ERROR_LEXICO: Comentario '%s' sin cerrar en linea %d\n", yytext, line_num); exit(1); }
+.                                           { fprintf(stderr, "ERROR_LEXICO: Caracter no reconocido '%s' en linea %d\n", yytext, line_num); exit(1); }
 
 %%
 
