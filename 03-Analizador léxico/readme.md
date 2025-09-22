@@ -132,6 +132,19 @@ make clean
 
 ## Casos de prueba
 
+### Resumen de casos de prueba
+
+| Archivo | Propósito | Resultado esperado |
+|---------|-----------|-------------------|
+| `prueba1.c` | Código válido básico | ✅ Válido |
+| `prueba2.c` | Constantes numéricas | ✅ Válido |
+| `prueba3.c` | Operadores y expresiones | ✅ Válido |
+| `prueba4.c` | Error en constante octal | ❌ Error léxico |
+| `prueba5.c` | String sin cerrar | ❌ Error léxico |
+| `prueba6.c` | Caracteres internacionales | ✅ Válido |
+
+### Casos detallados
+
 ### Archivo: `prueba1.c` (Código válido básico)
 **Propósito:** Probar reconocimiento de tokens básicos sin errores
 
