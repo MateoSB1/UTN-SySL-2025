@@ -31,53 +31,38 @@ Año de cursada: 2025
 
 ## Enunciado
 
-Haciendo uso de Flex y Bison, implementar en C un programa que realice el análisis léxico,
-sintáctico y semántico de un archivo fuente del lenguaje C generando su respectivo reporte
-sobre el análisis realizado. El mismo será un modelo simplificado que solamente realizará
-determinadas validaciones léxicas, sintácticas y semánticas.
-
+Haciendo uso de Flex y Bison, implementar en C un programa que realice el análisis léxico, sintáctico y semántico de un archivo fuente del lenguaje C generando su respectivo reporte sobre el análisis realizado. El mismo será un modelo simplificado que solamente realizará determinadas validaciones léxicas, sintácticas y semánticas.
 
 ### Consideraciones:
-Categorías léxicas a reconocer:
-● Constantes (Entera decimal, entera octal, entera hexadecimal, real, carácter)
-● Literal cadena
-● Palabras reservadas (distinguir entre tipo de dato, estructuras de control y otros)
-● Identificadores
-● Caracteres de puntuación y operadores de C.
 
-Criterio para el manejo de errores y resultado del análisis:
-● Si el proceso no detecta ningún error, deberá indicar que el archivo analizado es
-válido.
-● Caso contrario, al detectar un error (ya sea léxico, sintáctico o semántico), imprimir
-un mensaje error y terminar la aplicación.
-● Los mensajes de error deben contener el mayor detalle posible, agregando la
-ubicación en el código y todo lo que considere útil para que un desarrollador pueda
-solucionarlo.
+**Categorías léxicas a reconocer:**
+- Constantes (Entera decimal, entera octal, entera hexadecimal, real, carácter)
+- Literal cadena
+- Palabras reservadas (distinguir entre tipo de dato, estructuras de control y otros)
+- Identificadores
+- Caracteres de puntuación y operadores de C
 
-Construcción del ejecutable:
-● El programa debe recibir el path del archivo de entrada por parámetro desde la línea
-de comandos al momento de ejecución. Ej: analizador.exe fuente.c.
-● Realizar un Makefile que construya la aplicación final tanto para Windows como para
-Unix (Linux/Mac).
-● Se debe agregar en el README una sección que explique claramente cuáles son
-los comandos para construir el ejecutable y cuales son los comandos para testearlo.
+**Criterio para el manejo de errores y resultado del análisis:**
+- Si el proceso no detecta ningún error, deberá indicar que el archivo analizado es válido.
+- Caso contrario, al detectar un error (ya sea léxico, sintáctico o semántico), imprimir un mensaje error y terminar la aplicación.
+- Los mensajes de error deben contener el mayor detalle posible, agregando la ubicación en el código y todo lo que considere útil para que un desarrollador pueda solucionarlo.
 
-Pruebas:
-● Crear diferentes archivos fuente .c que prueben los diferentes casos que el
-analizador puede detectar. Algunos contendrán código válido, otros tendrán errores
-léxicos, sintácticos o semánticos.
-● Hacer un informe en una sección del README detallando cada uno de los casos de
-prueba, indicando que se quiere probar y cual es la salida del analizador.
+**Construcción del ejecutable:**
+- El programa debe recibir el path del archivo de entrada por parámetro desde la línea de comandos al momento de ejecución. Ej: analizador.exe fuente.c.
+- Realizar un Makefile que construya la aplicación final tanto para Windows como para Unix (Linux/Mac).
+- Se debe agregar en el README una sección que explique claramente cuáles son los comandos para construir el ejecutable y cuales son los comandos para testearlo.
 
+**Pruebas:**
+- Crear diferentes archivos fuente .c que prueben los diferentes casos que el analizador puede detectar. Algunos contendrán código válido, otros tendrán errores léxicos, sintácticos o semánticos.
+- Hacer un informe en una sección del README detallando cada uno de los casos de prueba, indicando que se quiere probar y cual es la salida del analizador.
 
-Objetivos incrementales:
-● Realizar el analizador léxico haciendo uso de Flex.
-● Reconocer todas las categorías indicadas.
-● Mostrar por consola un mensaje por cada categoría reconocida, o el mensaje de
-error de ser necesario. (por ahora sólo se mostrarán por pantalla dado que no lo
-tenemos integrado con Bison).
-● Realizar el Makefile para esta parte de la aplicación.
-● Realizar los archivos de prueba para el análisis léxico y su informe en el README.
+**Objetivos incrementales:**
+- Realizar el analizador léxico haciendo uso de Flex.
+- Reconocer todas las categorías indicadas.
+- Mostrar por consola un mensaje por cada categoría reconocida, o el mensaje de error de ser necesario. (por ahora sólo se mostrarán por pantalla dado que no lo tenemos integrado con Bison).
+- Realizar el Makefile para esta parte de la aplicación.
+- Realizar los archivos de prueba para el análisis léxico y su informe en el README.
+
 ---
 
 ## Descripción de la solución
@@ -103,6 +88,25 @@ El analizador léxico ha sido implementado utilizando **Flex** y reconoce todas 
 - `IDENTIFICADOR`: Nombres de variables y funciones
 - `OPERADOR_*`: Diversos tipos de operadores
 - `PUNTUACION`: Símbolos de puntuación
+
+---
+
+## Contenido de la carpeta
+
+```
+03-Analizador léxico/
+├── scanner.l                # Especificación del analizador léxico en Flex
+├── scanner_comentarios.l    # Especificación del analizador léxico en Flex con comentarios descriptivos
+├── Makefile                 # Automatización de compilación y pruebas
+├── README.md                # Este archivo
+├── prueba1.c                # Caso de prueba: código válido básico
+├── prueba2.c                # Caso de prueba: constantes numéricas
+├── prueba3.c                # Caso de prueba: operadores
+├── prueba4.c                # Caso de prueba: error en constante octal
+├── prueba5.c                # Caso de prueba: string sin cerrar
+└── prueba6.c                # Caso de prueba: caracteres no presentes en el español
+
+```
 
 ---
 
@@ -145,7 +149,7 @@ make clean
 
 ### Casos detallados
 
-### Archivo: `prueba1.c` (Código válido básico)
+#### Archivo: `prueba1.c` (Código válido básico)
 **Propósito:** Probar reconocimiento de tokens básicos sin errores
 
 **Contenido:**
@@ -213,7 +217,7 @@ PUNTUACION en linea 13: }
 Analisis lexico finalizado: archivo valido.
 ```
 
-### Archivo: `prueba2.c` (Constantes numéricas)
+#### Archivo: `prueba2.c` (Constantes numéricas)
 **Propósito:** Verificar reconocimiento de diferentes tipos de constantes numéricas
 
 **Contenido:**
@@ -277,7 +281,7 @@ PUNTUACION en linea 12: }
 Analisis lexico finalizado: archivo valido.
 ```
 
-### Archivo: `prueba3.c` (Operadores y expresiones)
+#### Archivo: `prueba3.c` (Operadores y expresiones)
 **Propósito:** Probar reconocimiento de diferentes tipos de operadores
 
 **Contenido:**
@@ -354,7 +358,7 @@ PUNTUACION en linea 11: }
 Analisis lexico finalizado: archivo valido.
 ```
 
-### Archivo: `prueba4.c` (Error léxico - Constante octal inválida)
+#### Archivo: `prueba4.c` (Error léxico - Constante octal inválida)
 **Propósito:** Probar detección de errores en constantes octales
 
 **Contenido:**
@@ -386,7 +390,7 @@ OPERADOR_ASIGNACION en linea 4: =
 ERROR_LEXICO: Constante octal invalida '0189' en linea 4
 ```
 
-### Archivo: `prueba5.c` (Error léxico - String sin cerrar)
+#### Archivo: `prueba5.c` (Error léxico - String sin cerrar)
 **Propósito:** Probar detección de strings no terminados
 
 **Contenido:**
@@ -419,8 +423,9 @@ OPERADOR_ASIGNACION en linea 4: =
 ERROR_LEXICO: String sin cerrar '"String sin cerrar' en linea 4
 ```
 
-### Archivo: `prueba6.c` (Caracteres no pertenecientes al español)
+#### Archivo: `prueba6.c` (Caracteres no pertenecientes al español)
 **Propósito:** Probar reconocimiento de caracteres de otros idiomas sin errores
+
 **Contenido:**
 ```c
 #include <stdio.h>
@@ -484,25 +489,6 @@ CONSTANTE_ENTERA_DECIMAL en linea 10: 0
 PUNTUACION en linea 10: ;
 PUNTUACION en linea 11: }
 Analisis lexico finalizado: archivo valido.
-```
-
----
-
-## Contenido de la carpeta
-
-```
-03-Analizador léxico/
-├── scanner.l                # Especificación del analizador léxico en Flex
-├── scanner_comentarios.l    # Especificación del analizador léxico en Flex con comentarios descriptivos
-├── Makefile                 # Automatización de compilación y pruebas
-├── README.md                # Este archivo
-├── prueba1.c                # Caso de prueba: código válido básico
-├── prueba2.c                # Caso de prueba: constantes numéricas
-├── prueba3.c                # Caso de prueba: operadores
-├── prueba4.c                # Caso de prueba: error en constante octal
-├── prueba5.c                # Caso de prueba: string sin cerrar
-├── prueba6.c                # Caso de prueba: caracteres no presentes en el español
-└── analizador               # Ejecutable generado (después de compilar)
 ```
 
 ---
