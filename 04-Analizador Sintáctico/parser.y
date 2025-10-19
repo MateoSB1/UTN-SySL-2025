@@ -15,6 +15,10 @@ char* add_param(char *existing, char *type, char *name);
 int error_count = 0;
 %}
 
+%error-verbose
+
+%locations
+
 /* Tipos de valor semántico */
 %union {
     char *id;
@@ -363,7 +367,7 @@ lista_parametros:
 
 void yyerror(const char *s) {
     error_count++;
-    fprintf(stderr, "ERROR_SINTACTICO [Línea %d]: %s", line_num, s);
+    fprintf(stderr, "ERROR_SINTACTICO [Línea: %d - Columna %d]: %s", yylloc.first_line, yylloc.first_column, s);
     if (yytext && yytext[0] != '\0') {
         fprintf(stderr, " (cerca de '%s')", yytext);
     }
@@ -391,33 +395,37 @@ char* add_param(char *existing, char *type, char *name) {
 }
 
 int main(int argc, char **argv) {
-    if (argc < 2) {
-        fprintf(stderr, "Uso: %s <archivo_fuente.c>\n", argv[0]);
-        return 1;
-    }
+  #if YYDEBUG
+    yydebug = 1;
+  #endif
 
-    FILE *f = fopen(argv[1], "r");
-    if (!f) {
-        perror("No se pudo abrir el archivo");
-        return 1;
-    }
+  if (argc < 2) {
+      fprintf(stderr, "Uso: %s <archivo_fuente.c>\n", argv[0]);
+      return 1;
+  }
+
+  FILE *f = fopen(argv[1], "r");
+  if (!f) {
+      perror("No se pudo abrir el archivo");
+      return 1;
+  }
     
-    yyin = f;
+  yyin = f;
     
-    printf("=== Iniciando análisis de: %s ===\n\n", argv[1]);
+  printf("=== Iniciando análisis de: %s ===\n\n", argv[1]);
     
-    int parse_result = yyparse();
+  int parse_result = yyparse();
     
-    fclose(f);
+  fclose(f);
     
-    printf("\n=== Resultado del análisis ===\n");
-    if (parse_result == 0 && error_count == 0) {
-        printf("✓ Análisis sintáctico finalizado: archivo válido.\n");
-        printf("  - Total de errores: 0\n");
-        return 0;
-    } else {
-        printf("✗ Análisis sintáctico finalizado con errores.\n");
-        printf("  - Total de errores detectados: %d\n", error_count);
-        return 1;
-    }
+  printf("\n=== Resultado del análisis ===\n");
+  if (parse_result == 0 && error_count == 0) {
+      printf("✓ Análisis sintáctico finalizado: archivo válido.\n");
+      printf("  - Total de errores: 0\n");
+      return 0;
+  } else {
+      printf("✗ Análisis sintáctico finalizado con errores.\n");
+      printf("  - Total de errores detectados: %d\n", error_count);
+      return 1;
+  }
 }
