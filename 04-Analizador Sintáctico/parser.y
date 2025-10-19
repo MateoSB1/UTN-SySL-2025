@@ -1,9 +1,18 @@
 %{
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 extern int yylex();
 extern int line_num;
+extern char *yytext;
+extern FILE *yyin;
+
 void yyerror(const char *s);
+void add_variable(char *name, char *type);
+void add_function(char *name, char *return_type, char *params);
+char* add_param(char *existing, char *type, char *name);
+
+int error_count = 0;
 %}
 
 /* Tipos de valor semántico */
@@ -61,11 +70,19 @@ void yyerror(const char *s);
 
 programa:
       lista_declaraciones lista_sentencias_opt
+    | error { 
+        yyerror("Estructura de programa inválida"); 
+        yyerrok; 
+      }
     ;
 
 lista_declaraciones:
       /* vacío */ { }
     | lista_declaraciones declaracion
+    | lista_declaraciones error ';' { 
+        yyerror("Error en declaración - continuando análisis"); 
+        yyerrok; 
+      }
     | declaracion
     ;
 
@@ -77,6 +94,10 @@ lista_sentencias_opt:
 lista_sentencias:
       sentencia
     | lista_sentencias sentencia
+    | lista_sentencias error ';' { 
+        yyerror("Error en sentencia - se esperaba ';'"); 
+        yyerrok; 
+      }
     ;
 
 sentencia:
@@ -85,11 +106,43 @@ sentencia:
     | IDENTIFICADOR '=' expresion ';'
     | IF '(' expresion ')' sentencia %prec LOWER_THAN_ELSE
     | IF '(' expresion ')' sentencia ELSE sentencia
+    | IF '(' error ')' sentencia { 
+        yyerror("Error en condición de IF - expresión inválida"); 
+        yyerrok; 
+      }
+    | IF error sentencia { 
+        yyerror("Error en estructura IF - se esperaba '(' después de IF"); 
+        yyerrok; 
+      }
     | WHILE '(' expresion ')' sentencia
+    | WHILE '(' error ')' sentencia { 
+        yyerror("Error en condición de WHILE - expresión inválida"); 
+        yyerrok; 
+      }
+    | WHILE error sentencia { 
+        yyerror("Error en estructura WHILE - se esperaba '(' después de WHILE"); 
+        yyerrok; 
+      }
     | DO sentencia WHILE '(' expresion ')' ';'
+    | DO sentencia WHILE '(' error ')' ';' { 
+        yyerror("Error en condición de DO-WHILE - expresión inválida"); 
+        yyerrok; 
+      }
     | FOR '(' for_init_opt ';' expresion_opt ';' expresion_opt ')' sentencia
+    | FOR '(' error ')' sentencia { 
+        yyerror("Error en estructura FOR - formato inválido"); 
+        yyerrok; 
+      }
     | RETURN expresion_opt ';'
+    | RETURN error ';' { 
+        yyerror("Error en sentencia RETURN - expresión inválida"); 
+        yyerrok; 
+      }
     | compound_statement
+    | error ';' { 
+        yyerror("Sentencia inválida - recuperando en ';'"); 
+        yyerrok; 
+      }
     ;
 
 expresion_opt:
@@ -105,6 +158,14 @@ for_init_opt:
 
 compound_statement:
       '{' block_items_opt '}'
+    | '{' error '}' { 
+        yyerror("Error dentro del bloque - contenido inválido"); 
+        yyerrok; 
+      }
+    | '{' block_items_opt error { 
+        yyerror("Error en bloque - falta llave de cierre '}'"); 
+        yyerrok; 
+      }
     ;
 
 block_items_opt:
@@ -115,6 +176,10 @@ block_items_opt:
 block_items:
       block_item
     | block_items block_item
+    | block_items error { 
+        yyerror("Error en elemento del bloque"); 
+        yyerrok; 
+      }
     ;
 
 block_item:
@@ -129,16 +194,28 @@ expresion:
 assignment_expression:
       logical_or_expression
     | IDENTIFICADOR '=' assignment_expression
+    | IDENTIFICADOR error assignment_expression { 
+        yyerror("Error en asignación - se esperaba '='"); 
+        yyerrok; 
+      }
     ;
 
 logical_or_expression:
       logical_and_expression
     | logical_or_expression "||" logical_and_expression
+    | logical_or_expression "||" error { 
+        yyerror("Error después de operador '||' - expresión inválida"); 
+        yyerrok; 
+      }
     ;
 
 logical_and_expression:
       bitwise_or_expression
     | logical_and_expression "&&" bitwise_or_expression
+    | logical_and_expression "&&" error { 
+        yyerror("Error después de operador '&&' - expresión inválida"); 
+        yyerrok; 
+      }
     ;
 
 bitwise_or_expression:
@@ -160,6 +237,14 @@ equality_expression:
       relational_expression
     | equality_expression "==" relational_expression
     | equality_expression "!=" relational_expression
+    | equality_expression "==" error { 
+        yyerror("Error después de operador '==' - expresión inválida"); 
+        yyerrok; 
+      }
+    | equality_expression "!=" error { 
+        yyerror("Error después de operador '!=' - expresión inválida"); 
+        yyerrok; 
+      }
     ;
 
 relational_expression:
@@ -174,6 +259,14 @@ additive_expression:
       multiplicative_expression
     | additive_expression '+' multiplicative_expression
     | additive_expression '-' multiplicative_expression
+    | additive_expression '+' error { 
+        yyerror("Error después de operador '+' - expresión inválida"); 
+        yyerrok; 
+      }
+    | additive_expression '-' error { 
+        yyerror("Error después de operador '-' - expresión inválida"); 
+        yyerrok; 
+      }
     ;
 
 multiplicative_expression:
@@ -181,12 +274,28 @@ multiplicative_expression:
     | multiplicative_expression '*' unary_expression
     | multiplicative_expression '/' unary_expression
     | multiplicative_expression '%' unary_expression
+    | multiplicative_expression '*' error { 
+        yyerror("Error después de operador '*' - expresión inválida"); 
+        yyerrok; 
+      }
+    | multiplicative_expression '/' error { 
+        yyerror("Error después de operador '/' - expresión inválida"); 
+        yyerrok; 
+      }
     ;
 
 unary_expression:
       primary_expression
     | '-' unary_expression %prec UMINUS
     | '!' unary_expression
+    | '-' error { 
+        yyerror("Error después de operador unario '-' - expresión inválida"); 
+        yyerrok; 
+      }
+    | '!' error { 
+        yyerror("Error después de operador '!' - expresión inválida"); 
+        yyerrok; 
+      }
     ;
 
 primary_expression:
@@ -196,11 +305,31 @@ primary_expression:
     | CONST_CHAR
     | STRING_LITERAL
     | '(' expresion ')'
+    | '(' error ')' { 
+        yyerror("Error en expresión entre paréntesis"); 
+        yyerrok; 
+      }
+    | '(' expresion error { 
+        yyerror("Error en expresión - falta paréntesis de cierre ')'"); 
+        yyerrok; 
+      }
     ;
 
 declaracion:
       tipo IDENTIFICADOR ';' { add_variable($2, $1); }
     | tipo IDENTIFICADOR '(' parametros ')' ';' { add_function($2, $1, $4); }
+    | tipo error ';' { 
+        yyerror("Error en declaración - identificador inválido"); 
+        yyerrok; 
+      }
+    | tipo IDENTIFICADOR error ';' { 
+        yyerror("Error en declaración de variable - formato inválido"); 
+        yyerrok; 
+      }
+    | tipo IDENTIFICADOR '(' parametros error { 
+        yyerror("Error en declaración de función - falta ')' o ';'"); 
+        yyerrok; 
+      }
     ;
 
 tipo:
@@ -219,16 +348,48 @@ parametros:
 lista_parametros:
       tipo IDENTIFICADOR { $$ = add_param(NULL, $1, $2); }
     | lista_parametros ',' tipo IDENTIFICADOR { $$ = add_param($1, $3, $4); }
+    | lista_parametros ',' error { 
+        yyerror("Error en lista de parámetros - declaración inválida"); 
+        yyerrok; 
+      }
+    | error { 
+        yyerror("Error en parámetro - formato inválido"); 
+        yyerrok; 
+        $$ = NULL; 
+      }
     ;
 
 %%
 
 void yyerror(const char *s) {
-    fprintf(stderr, "ERROR_SINTACTICO en linea %d: %s\n", line_num, s);
-    exit(1);
+    error_count++;
+    fprintf(stderr, "ERROR_SINTACTICO [Línea %d]: %s", line_num, s);
+    if (yytext && yytext[0] != '\0') {
+        fprintf(stderr, " (cerca de '%s')", yytext);
+    }
+    fprintf(stderr, "\n");
 }
 
-//El main tiene q ir aca, lo copié y pegué 
+void add_variable(char *name, char *type) {
+    printf("  [INFO] Variable declarada: '%s' de tipo '%s' (línea %d)\n", 
+           name, type, line_num);
+}
+
+void add_function(char *name, char *return_type, char *params) {
+    printf("  [INFO] Función declarada: '%s' retorna '%s' (línea %d)\n", 
+           name, return_type, line_num);
+}
+
+char* add_param(char *existing, char *type, char *name) {
+    static char buffer[1024];
+    if (existing == NULL) {
+        snprintf(buffer, sizeof(buffer), "%s %s", type, name);
+    } else {
+        snprintf(buffer, sizeof(buffer), "%s, %s %s", existing, type, name);
+    }
+    return strdup(buffer);
+}
+
 int main(int argc, char **argv) {
     if (argc < 2) {
         fprintf(stderr, "Uso: %s <archivo_fuente.c>\n", argv[0]);
@@ -240,9 +401,23 @@ int main(int argc, char **argv) {
         perror("No se pudo abrir el archivo");
         return 1;
     }
+    
     yyin = f;
-    yyparse();
-    printf("Analisis lexico finalizado: archivo valido.\n");
+    
+    printf("=== Iniciando análisis de: %s ===\n\n", argv[1]);
+    
+    int parse_result = yyparse();
+    
     fclose(f);
-    return 0;
+    
+    printf("\n=== Resultado del análisis ===\n");
+    if (parse_result == 0 && error_count == 0) {
+        printf("✓ Análisis sintáctico finalizado: archivo válido.\n");
+        printf("  - Total de errores: 0\n");
+        return 0;
+    } else {
+        printf("✗ Análisis sintáctico finalizado con errores.\n");
+        printf("  - Total de errores detectados: %d\n", error_count);
+        return 1;
+    }
 }
