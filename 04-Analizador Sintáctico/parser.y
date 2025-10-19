@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
 extern int yylex();
 extern int line_num;
 extern char *yytext;
@@ -15,8 +16,7 @@ char* add_param(char *existing, char *type, char *name);
 int error_count = 0;
 %}
 
-%error-verbose
-
+%define parse.error verbose
 %locations
 
 /* Tipos de valor semántico */
@@ -27,41 +27,40 @@ int error_count = 0;
     char charval;
 }
 
-/* Tokens */
-%token <id> IDENTIFICADOR
-
-%token INT CHAR FLOAT DOUBLE VOID RETURN
-%token IF ELSE WHILE FOR DO
+/* Tokens con tipos */
+%token <id> IDENTIFICADOR STRING_LITERAL TIPO_DATO
 %token <intval> CONST_INT
 %token <realval> CONST_REAL
 %token <charval> CONST_CHAR
-%token <id> STRING_LITERAL
 
-// Revisar, envio esto del scanner.l
-%token TIPO_DATO
-// %token IF ELSE WHILE FOR DO RETURN
+/* Palabras reservadas */
+%token IF ELSE WHILE FOR DO RETURN
 %token SWITCH CASE DEFAULT BREAK CONTINUE GOTO
 %token CONST VOLATILE
 %token STATIC EXTERN AUTO REGISTER
 %token TYPEDEF SIZEOF
 %token INCLUDE DEFINE IFDEF IFNDEF ENDIF
-%token SHIFT_IZQ SHIFT_DER EQ_OP NE_OP LE_OP GE_OP AND_OP OR_OP
+
+/* Operadores multi-carácter */
+%token SHIFT_IZQ SHIFT_DER 
+%token EQ_OP NE_OP LE_OP GE_OP 
+%token AND_OP OR_OP
 %token INCREMENTO DECREMENTO PTR_OP
 %token ASIG_SUMA ASIG_RESTA ASIG_MULT ASIG_DIV ASIG_MOD
 %token ASIG_AND ASIG_XOR ASIG_OR ASIG_SHIFT_IZQ ASIG_SHIFT_DER
 
 /* Precedencia y asociatividad */
-%left "||"
-%left "&&"
+%left OR_OP
+%left AND_OP
 %left '|'
 %left '^'
 %left '&'
-%left "==" "!="
-%left '<' '>' "<=" ">="
+%left EQ_OP NE_OP
+%left '<' '>' LE_OP GE_OP
 %left '+' '-'
 %left '*' '/' '%'
-%right "!" UMINUS
-%right '=' 
+%right '!' UMINUS
+%right '='
 
 /* Dangling else */
 %nonassoc LOWER_THAN_ELSE
@@ -87,7 +86,6 @@ lista_declaraciones:
         yyerror("Error en declaración - continuando análisis"); 
         yyerrok; 
       }
-    | declaracion
     ;
 
 lista_sentencias_opt:
@@ -198,16 +196,26 @@ expresion:
 assignment_expression:
       logical_or_expression
     | IDENTIFICADOR '=' assignment_expression
+    | IDENTIFICADOR ASIG_SUMA assignment_expression
+    | IDENTIFICADOR ASIG_RESTA assignment_expression
+    | IDENTIFICADOR ASIG_MULT assignment_expression
+    | IDENTIFICADOR ASIG_DIV assignment_expression
+    | IDENTIFICADOR ASIG_MOD assignment_expression
+    | IDENTIFICADOR ASIG_AND assignment_expression
+    | IDENTIFICADOR ASIG_XOR assignment_expression
+    | IDENTIFICADOR ASIG_OR assignment_expression
+    | IDENTIFICADOR ASIG_SHIFT_IZQ assignment_expression
+    | IDENTIFICADOR ASIG_SHIFT_DER assignment_expression
     | IDENTIFICADOR error assignment_expression { 
-        yyerror("Error en asignación - se esperaba '='"); 
+        yyerror("Error en asignación - operador inválido"); 
         yyerrok; 
       }
     ;
 
 logical_or_expression:
       logical_and_expression
-    | logical_or_expression "||" logical_and_expression
-    | logical_or_expression "||" error { 
+    | logical_or_expression OR_OP logical_and_expression
+    | logical_or_expression OR_OP error { 
         yyerror("Error después de operador '||' - expresión inválida"); 
         yyerrok; 
       }
@@ -215,8 +223,8 @@ logical_or_expression:
 
 logical_and_expression:
       bitwise_or_expression
-    | logical_and_expression "&&" bitwise_or_expression
-    | logical_and_expression "&&" error { 
+    | logical_and_expression AND_OP bitwise_or_expression
+    | logical_and_expression AND_OP error { 
         yyerror("Error después de operador '&&' - expresión inválida"); 
         yyerrok; 
       }
@@ -239,13 +247,13 @@ bitwise_and_expression:
 
 equality_expression:
       relational_expression
-    | equality_expression "==" relational_expression
-    | equality_expression "!=" relational_expression
-    | equality_expression "==" error { 
+    | equality_expression EQ_OP relational_expression
+    | equality_expression NE_OP relational_expression
+    | equality_expression EQ_OP error { 
         yyerror("Error después de operador '==' - expresión inválida"); 
         yyerrok; 
       }
-    | equality_expression "!=" error { 
+    | equality_expression NE_OP error { 
         yyerror("Error después de operador '!=' - expresión inválida"); 
         yyerrok; 
       }
@@ -255,8 +263,8 @@ relational_expression:
       additive_expression
     | relational_expression '<' additive_expression
     | relational_expression '>' additive_expression
-    | relational_expression "<=" additive_expression
-    | relational_expression ">=" additive_expression
+    | relational_expression LE_OP additive_expression
+    | relational_expression GE_OP additive_expression
     ;
 
 additive_expression:
@@ -337,12 +345,11 @@ declaracion:
     ;
 
 tipo:
-      INT { $$ = "int"; }
-    | CHAR { $$ = "char"; }
-    | FLOAT { $$ = "float"; }
-    | DOUBLE { $$ = "double"; }
-    | VOID { $$ = "void"; }
+      TIPO_DATO { 
+        $$ = $1; 
+      }
     ;
+
 
 parametros:
       /* vacío */ { $$ = NULL; }
@@ -367,7 +374,8 @@ lista_parametros:
 
 void yyerror(const char *s) {
     error_count++;
-    fprintf(stderr, "ERROR_SINTACTICO [Línea: %d - Columna %d]: %s", yylloc.first_line, yylloc.first_column, s);
+    fprintf(stderr, "ERROR_SINTACTICO [Línea: %d - Columna: %d]: %s", 
+            yylloc.first_line, yylloc.first_column, s);
     if (yytext && yytext[0] != '\0') {
         fprintf(stderr, " (cerca de '%s')", yytext);
     }
@@ -395,10 +403,6 @@ char* add_param(char *existing, char *type, char *name) {
 }
 
 int main(int argc, char **argv) {
-  #if YYDEBUG
-    yydebug = 1;
-  #endif
-
   if (argc < 2) {
       fprintf(stderr, "Uso: %s <archivo_fuente.c>\n", argv[0]);
       return 1;
@@ -412,6 +416,9 @@ int main(int argc, char **argv) {
     
   yyin = f;
     
+  yylloc.first_line = yylloc.last_line = 1;
+  yylloc.first_column = yylloc.last_column = 1;
+
   printf("=== Iniciando análisis de: %s ===\n\n", argv[1]);
     
   int parse_result = yyparse();
