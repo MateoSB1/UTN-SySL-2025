@@ -67,41 +67,75 @@ README.
 
 ## Descripción de la solución
 
+El proyecto implementa un analizador sintáctico para un subconjunto del lenguaje C utilizando la integración de Flex (analizador léxico) y Bison (analizador sintáctico).
+
+**Componentes principales:**
+- `scanner.l`: Especificación del analizador léxico que reconoce tokens del lenguaje C
+- `parser.y`: Gramática y reglas sintácticas definidas en Bison
+- `Makefile`: Sistema de build automatizado que integra Flex + Bison + GCC
+
+**Funcionalidades implementadas:**
+- Análisis léxico completo (constantes, identificadores, operadores, palabras reservadas)
+- Análisis sintáctico de declaraciones de variables y funciones básicas
+- Detección y reporte de errores léxicos y sintácticos
+- Integración completa de las herramientas de compilación
+
 ---
 
 ## Contenido de la carpeta
 
 ```
-03-Analizador léxico/
-├── scanner.l                # Especificación del analizador léxico en Flex
-├── scanner_comentarios.l    # Especificación del analizador léxico en Flex con comentarios descriptivos
-├── Makefile                 # Automatización de compilación y pruebas
-└── README.md                # Este archivo
-
+04-Analizador Sintáctico/
+├── scanner.l              # Analizador léxico (Flex)
+├── parser.y               # Analizador sintáctico (Bison)
+├── Makefile               # Sistema de build automatizado
+├── readme.md              # Este archivo
+└── prueba_expresiones.c   # Archivo de prueba para expresiones
 ```
+
+**Archivos generados durante la compilación:**
+- `lex.yy.c` - Código C generado por Flex
+- `parser.tab.c` y `parser.tab.h` - Código C y headers generados por Bison
+- `lex.yy.c` y `lex.yy.o` - Archivos objeto compilados
+- `analizador` - Ejecutable final
+- `.debug_0` - Archivo de control de debug (DEBUG=0 por defecto)
 
 ---
 
 ## Cómo compilar y ejecutar
 
+### Requisitos previos
+- **Flex** (analizador léxico)
+- **Bison** (generador de parsers)
+- **GCC** (compilador C)
+- **Make** (sistema de build)
+
 ### Compilación
 ```bash
 make
 ```
+Este comando ejecuta automáticamente:
+1. `flex scanner.l` - Genera el analizador léxico
+2. `bison -d parser.y` - Genera el analizador sintáctico
+3. `gcc -c` - Compila todos los archivos objeto
+4. `gcc -ll` - Enlaza con la librería Flex para generar `analizador`
 
 ### Ejecución
 ```bash
-./analizador prueba1.c
+./analizador <archivo_fuente.c>
 ```
 
 ### Ejecutar pruebas
 ```bash
 make test
 ```
+Ejecuta automáticamente el analizador con todos los archivos `prueba*.c` disponibles.
 
-### Limpiar
+### Opciones adicionales
 ```bash
-make clean
+make DEBUG=1    # Compilar con debug de Bison habilitado
+make clean      # Limpiar archivos generados
+make help       # Ver comandos disponibles
 ```
 
 ---

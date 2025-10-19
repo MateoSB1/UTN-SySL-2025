@@ -6,10 +6,10 @@ DEBUG ?= 0
 
 .SECONDARY: lex.yy.c parser.tab.c parser.tab.h lex.yy.o parser.tab.o $(DEBUG_STAMP)
 
-all: analizador_sintactico
+all: analizador
 
-analizador_sintactico: lex.yy.o parser.tab.o
-	gcc lex.yy.o parser.tab.o -o analizador_sintactico -ll
+analizador: lex.yy.o parser.tab.o
+	gcc lex.yy.o parser.tab.o -o analizador -ll
 
 lex.yy.o: lex.yy.c parser.tab.h
 	gcc -c lex.yy.c
@@ -34,12 +34,12 @@ $(DEBUG_STAMP):
 	touch $@
 
 # Test con archivos de prueba (solo archivos prueba*.c)
-test: analizador_sintactico
+test: analizador
 	@echo "Probando analizador con archivos prueba*.c..."
 	@for file in prueba*.c; do \
 		if [ -f "$$file" ]; then \
 			echo "Probando $$file:"; \
-			./analizador_sintactico "$$file" || true; \
+			./analizador "$$file" || true; \
 			echo ""; \
 		fi; \
 	done
@@ -53,4 +53,4 @@ help:
 	@echo "  make DEBUG=1 - Compilar con debug de Bison habilitado"
 
 clean:
-	rm -f analizador_sintactico lex.yy.c lex.yy.o parser.tab.c parser.tab.o parser.tab.h parser.output .debug_*
+	rm -f analizador lex.yy.c lex.yy.o parser.tab.c parser.tab.o parser.tab.h parser.output .debug_*
