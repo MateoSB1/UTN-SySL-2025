@@ -79,14 +79,23 @@ programa:
       }
     ;
 
+preprocessor_directiva:
+    INCLUDE 
+  | DEFINE
+  | IFDEF
+  | IFNDEF
+  | ENDIF
+;
+
 lista_declaraciones:
-      /* vacío */ { }
+      /* vacío */
     | lista_declaraciones declaracion
-    | lista_declaraciones error ';' { 
-        yyerror("Error en declaración - continuando análisis"); 
-        yyerrok; 
+    | lista_declaraciones preprocessor_directiva
+    | lista_declaraciones error ';' {
+        yyerror("Error en declaración - continuando análisis");
+        yyerrok;
       }
-    ;
+;
 
 lista_sentencias_opt:
       /* vacío */ { }

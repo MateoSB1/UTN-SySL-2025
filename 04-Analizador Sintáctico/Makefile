@@ -9,7 +9,7 @@ DEBUG ?= 0
 all: analizador
 
 analizador: lex.yy.o parser.tab.o
-	gcc lex.yy.o parser.tab.o -o analizador -ll
+	gcc lex.yy.o parser.tab.o -o analizador -lfl
 
 lex.yy.o: lex.yy.c parser.tab.h
 	gcc -c lex.yy.c

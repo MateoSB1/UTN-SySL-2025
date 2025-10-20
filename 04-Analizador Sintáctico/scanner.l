@@ -93,7 +93,8 @@ ID_CONT     [a-zA-Z0-9_]
 "sizeof"    { actualizarLocationsColumnas(); return SIZEOF; }
 "return"    { actualizarLocationsColumnas(); return RETURN; }
 
-"#include"  { actualizarLocationsColumnas(); return INCLUDE; }
+"#"[ \t]*include[ \t]*<[^>]+> { actualizarLocationsColumnas(); return INCLUDE; }
+"#"[ \t]*include[ \t]*\"[^\"]+\" { actualizarLocationsColumnas(); return INCLUDE; }
 "#define"   { actualizarLocationsColumnas(); return DEFINE; }
 "#ifdef"    { actualizarLocationsColumnas(); return IFDEF; }
 "#ifndef"   { actualizarLocationsColumnas(); return IFNDEF; }
