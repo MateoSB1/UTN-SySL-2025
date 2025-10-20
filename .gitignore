@@ -26,3 +26,10 @@ Thumbs.db
 analizador
 scanner
 lex.yy.c
+
+# Analizador sintáctico
+parser.tab.c
+parser.tab.h
+parser.output
+.debug_*
+
