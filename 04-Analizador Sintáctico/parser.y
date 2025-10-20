@@ -17,7 +17,7 @@ int error_count = 0;
 int last_error_line = -1;
 %}
 
-%define parse.error verbose
+%error-verbose
 %locations
 
 /* Tipos de valor semántico */
