@@ -13,7 +13,7 @@ NON_TEST_FILES := Makefile scanner.l parser.y readme.md
 all: analizador
 
 analizador: lex.yy.o parser.tab.o
-	gcc lex.yy.o parser.tab.o -o analizador -lfl
+	gcc lex.yy.o parser.tab.o -o analizador
 
 lex.yy.o: lex.yy.c parser.tab.h
 	gcc -c lex.yy.c
