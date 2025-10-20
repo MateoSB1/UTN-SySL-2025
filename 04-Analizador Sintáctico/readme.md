@@ -60,8 +60,7 @@ Haciendo uso de Flex y Bison, implementar en C un programa que realice el análi
 - Realizar la integración con Bison de lo ya realizado en Flex. 
 - Crear las producciones para las validaciones sintácticas (ir de a poco, desde lo más  sencillo primero, probando y agregando nuevas producciones). 
 - Adaptar el Makefile para construir esta nueva versión de la aplicación. 
-- Realizar los archivos de prueba para el análisis sintáctico y su informe en el 
-README. 
+- Realizar los archivos de prueba para el análisis sintáctico y su informe en el README. 
 
 ---
 
@@ -90,7 +89,16 @@ El proyecto implementa un analizador sintáctico para un subconjunto del lenguaj
 ├── parser.y               # Analizador sintáctico (Bison)
 ├── Makefile               # Sistema de build automatizado
 ├── readme.md              # Este archivo
-└── prueba_expresiones.c   # Archivo de prueba para expresiones
+└── pruebas/           # Carpeta con casos de prueba
+    ├── prueba-00_error_lexico.c
+    ├── prueba-01_error_sintactico_puntocoma.c
+    ├── prueba-02_error_sintactico_parentesis.c
+    ├── prueba-03_error_sintactico_asignacion.c
+    ├── prueba-04_error_stintactico_tipo.c
+    ├── prueba-05_error_llave.c
+    ├── prueba-06_error_funcion.c
+    ├── prueba-07_programa-valido.c
+    └── prueba-08_programa-valido2.c
 ```
 
 **Archivos generados durante la compilación:**
@@ -102,55 +110,65 @@ El proyecto implementa un analizador sintáctico para un subconjunto del lenguaj
 
 ---
 
-## Cómo compilar y ejecutar
+## Compilación y Uso
 
-### Requisitos previos
-- **Flex** (analizador léxico)
-- **Bison** (generador de parsers)
-- **GCC** (compilador C)
-- **Make** (sistema de build)
-
-### Compilación
+### Compilar el analizador
 ```bash
 make
 ```
-Este comando ejecuta automáticamente:
-1. `flex scanner.l` - Genera el analizador léxico
-2. `bison -d parser.y` - Genera el analizador sintáctico
-3. `gcc -c` - Compila todos los archivos objeto
-4. `gcc -ll` - Enlaza con la librería Flex para generar `analizador`
 
-### Ejecución
+### Compilar con modo debug de Bison
 ```bash
-./analizador <archivo_fuente.c>
+make DEBUG=1
 ```
 
-### Ejecutar pruebas
+### Limpiar archivos generados
+```bash
+make clean
+```
+
+---
+
+## Ejecución de Pruebas
+
+### Probar todos los archivos en la carpeta `pruebas/`
 ```bash
 make test
 ```
-Ejecuta automáticamente el analizador con todos los archivos `prueba*.c` disponibles.
 
-### Opciones adicionales
+### Probar TODOS los archivos `.c` (carpeta actual + pruebas/)
 ```bash
-make DEBUG=1    # Compilar con debug de Bison habilitado
-make clean      # Limpiar archivos generados
-make help       # Ver comandos disponibles
+make test-all
+```
+
+### Ejecutar una prueba específica
+```bash
+make run FILE=prueba-01_error_sintactico_puntocoma.c
+```
+
+### Ejecutar manualmente el analizador
+```bash
+./analizador pruebas/prueba-07_programa-valido.c
 ```
 
 ---
 
 ## Casos de prueba
+### Pruebas con errores
 
-### Resumen de casos de prueba
+| Archivo | Descripcion | Error detectado |
+|---------|-------------|-----------------|
+| `prueba-00_error_lexico.c` | Caracter invalido | Error léxico |
+| `prueba-01_error_sintactico_puntocoma.c` | Falta punto y coma (`;`) | `int x` sin `;` |
+| `prueba-02_error_sintactico_parentesis.c` | Falta paréntesis de cierre | `if (x > 4` sin `)` |
+| `prueba-03_error_sintactico_asignacion.c` | Asignación a constante | `5 = x;` |
+| `prueba-04_error_stintactico_tipo.c` | Tipo de dato invalido | `string x;` |
+| `prueba-05_error_llave.c` | Falta llave de cierre | Bloque sin `}` |
+| `prueba-06_error_funcion.c` | Falta coma en parametros | `int suma(int a int b)` |
 
+### Pruebas válidas
 
-### Casos detallados
-
----
-
-## Conclusión
-
-El analizador sintáctico implementado cumple con los siguientes requerimientos:
-
-- **Reconocimiento completo** de todas las categorías léxicas especificadas
+| Archivo | Descripcion |
+|---------|-------------|
+| `prueba-07_programa-valido.c` | Programa válido con estructuras básicas |
+| `prueba-08_programa-valido2.c` | Programa válido con operadores variados |
