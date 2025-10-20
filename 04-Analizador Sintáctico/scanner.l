@@ -8,8 +8,6 @@
 
 int line_num = 1;
 
-extern int errorCount;
-
 void actualizarLocationsNuevaFila() {
     yylloc.first_column = yylloc.last_column = 1;
     yylloc.first_line++;
@@ -41,7 +39,6 @@ ID_CONT     [a-zA-Z0-9_]
 }
 
 "/*"([^*]|\*+[^*/])*\*+\/  { 
-    /* Contar saltos de línea dentro del comentario multilínea */
     for (int i = 0; i < yyleng; i++) {
         if (yytext[i] == '\n') {
             line_num++;
@@ -93,12 +90,12 @@ ID_CONT     [a-zA-Z0-9_]
 "sizeof"    { actualizarLocationsColumnas(); return SIZEOF; }
 "return"    { actualizarLocationsColumnas(); return RETURN; }
 
-"#"[ \t]*include[ \t]*<[^>]+> { actualizarLocationsColumnas(); return INCLUDE; }
-"#"[ \t]*include[ \t]*\"[^\"]+\" { actualizarLocationsColumnas(); return INCLUDE; }
-"#define"   { actualizarLocationsColumnas(); return DEFINE; }
-"#ifdef"    { actualizarLocationsColumnas(); return IFDEF; }
-"#ifndef"   { actualizarLocationsColumnas(); return IFNDEF; }
-"#endif"    { actualizarLocationsColumnas(); return ENDIF; }
+"#"[ \t]*include[ \t]*<[^>]+>     { actualizarLocationsColumnas();}
+"#"[ \t]*include[ \t]*\"[^\"]+\"  { actualizarLocationsColumnas();}
+"#"[ \t]*define[^\n]*             { actualizarLocationsColumnas();}
+"#"[ \t]*ifdef[^\n]*              { actualizarLocationsColumnas();}
+"#"[ \t]*ifndef[^\n]*             { actualizarLocationsColumnas();}
+"#"[ \t]*endif[^\n]*              { actualizarLocationsColumnas();}
 
 {ID_START}{ID_CONT}*  { 
     actualizarLocationsColumnas();
