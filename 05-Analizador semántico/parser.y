@@ -413,6 +413,16 @@ void yyerror(const char *s) {
 }
 
 void add_variable(char *name, char *type) {
+    /* Verificar si ya está declarada */
+    if (is_declared(&symbol_table, name)) {
+        fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Variable '%s' ya fue declarada\n", 
+                yylloc.first_line, name);
+        error_count++;
+        exit(1);  // Terminar al encontrar error semántico
+    }
+    
+    /* Agregar a la tabla de símbolos */
+    add_symbol_name(&symbol_table, name);
     printf("  [INFO] Variable declarada: '%s' de tipo '%s' (línea %d)\n", 
            name, type, yylloc.first_line);
 }
