@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "symbol_table.h"
 
 extern int yylex();
 extern int line_num;
@@ -12,6 +13,9 @@ void yyerror(const char *s);
 void add_variable(char *name, char *type);
 void add_function(char *name, char *return_type, char *params);
 char* add_param(char *existing, char *type, char *name);
+
+/* Tabla de símbolos global */
+SymbolTable symbol_table;
 
 int error_count = 0;
 int last_error_line = -1;
@@ -442,6 +446,9 @@ int main(int argc, char **argv) {
         perror("No se pudo abrir el archivo");
         return 1;
     }
+    
+    /* Inicializar tabla de símbolos */
+    init_symbol_table(&symbol_table);
     
     yyin = f;
     

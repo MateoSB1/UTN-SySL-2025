@@ -5,8 +5,8 @@
 # Compilación del analizador
 all: analizador
 
-analizador: lex.yy.o parser.tab.o
-	gcc lex.yy.o parser.tab.o -o analizador
+analizador: lex.yy.o parser.tab.o symbol_table.o
+	gcc lex.yy.o parser.tab.o symbol_table.o -o analizador
 	@echo "✓ Analizador compilado exitosamente"
 
 lex.yy.o: lex.yy.c parser.tab.h
@@ -16,6 +16,10 @@ lex.yy.o: lex.yy.c parser.tab.h
 parser.tab.o: parser.tab.c
 	gcc -c parser.tab.c
 	@echo "✓ Parser compilado"
+
+symbol_table.o: symbol_table.c symbol_table.h
+	gcc -c symbol_table.c
+	@echo "✓ Tabla de símbolos compilada"
 
 lex.yy.c: scanner.l
 	flex scanner.l
@@ -59,5 +63,5 @@ help:
 
 # Limpieza
 clean:
-	rm -f analizador lex.yy.c lex.yy.o parser.tab.c parser.tab.o parser.tab.h parser.output
+	rm -f analizador lex.yy.c lex.yy.o parser.tab.c parser.tab.o parser.tab.h parser.output symbol_table.o
 	@echo "✓ Archivos de compilación eliminados"
