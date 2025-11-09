@@ -17,11 +17,13 @@ char* add_param(char *existing, char *type, char *name);
 /* Tabla de símbolos global */
 SymbolTable symbol_table;
 
+/* Contadores globales */
 int error_count = 0;
+int semantic_errors = 0;
 int last_error_line = -1;
 %}
 
-%error-verbose
+%define parse.error verbose
 %locations
 
 /* Tipos de valor semántico */
@@ -72,16 +74,13 @@ int last_error_line = -1;
 %nonassoc ELSE
 
 /* No terminales con tipo */
-%type <id> tipo parametros lista_parametros
+%type <id> tipo parametros lista_parametros expresion assignment_expression logical_or_expression primary_expression
 
 %%
 
 programa:
       unidades_traduccion
-    | error { 
-        yyerror("Error en estructura del programa"); 
-        yyerrok; 
-      }
+    | error { yyerror("Error en estructura del programa"); yyerrok; }
     ;
 
 unidades_traduccion:
@@ -91,86 +90,41 @@ unidades_traduccion:
 
 unidad_traduccion:
       declaracion_externa
-    | error ';' {
-        yyerror("Error en declaración - recuperando en ';'");
-        yyerrok;
-      }
-    | error '}' {
-        yyerror("Error en bloque - recuperando en '}'");
-        yyerrok;
-      }
+    | error ';' { yyerror("Error en declaración - recuperando en ';'"); yyerrok; }
+    | error '}' { yyerror("Error en bloque - recuperando en '}'"); yyerrok; }
     ;
 
 declaracion_externa:
-      tipo IDENTIFICADOR ';' { 
-        add_variable($2, $1); 
-      }
-    | tipo IDENTIFICADOR '(' parametros ')' ';' { 
-        add_function($2, $1, $4); 
-      }
-    | tipo IDENTIFICADOR '(' parametros ')' compound_statement { 
-        add_function($2, $1, $4); 
-      }
-    | tipo IDENTIFICADOR '(' error ')' ';' {
-        yyerror("Error en lista de parámetros de función");
-        yyerrok;
-      }
-    | tipo IDENTIFICADOR '(' error ')' compound_statement {
-        yyerror("Error en lista de parámetros de función");
-        yyerrok;
-      }
+      tipo IDENTIFICADOR ';' { add_variable($2, $1); }
+    | tipo IDENTIFICADOR '(' parametros ')' ';' { add_function($2, $1, $4); }
+    | tipo IDENTIFICADOR '(' parametros ')' compound_statement { add_function($2, $1, $4); }
+    | tipo IDENTIFICADOR '(' error ')' ';' { yyerror("Error en lista de parámetros de función"); yyerrok; }
+    | tipo IDENTIFICADOR '(' error ')' compound_statement { yyerror("Error en lista de parámetros de función"); yyerrok; }
     | sentencia
-    | IDENTIFICADOR IDENTIFICADOR ';' {
-        yyerror("Tipo de dato no válido o no reconocido");
-        yyerrok;
-      }
-    | IDENTIFICADOR IDENTIFICADOR '(' parametros ')' ';' {
-        yyerror("Tipo de dato no válido o no reconocido en declaración de función");
-        yyerrok;
-      }
-    | tipo error ';' { 
-        yyerror("Error en declaración - identificador o sintaxis inválida"); 
-        yyerrok; 
-      }
+    | IDENTIFICADOR IDENTIFICADOR ';' { yyerror("Tipo de dato no válido o no reconocido"); yyerrok; }
+    | IDENTIFICADOR IDENTIFICADOR '(' parametros ')' ';' { yyerror("Tipo de dato no válido o no reconocido en declaración de función"); yyerrok; }
+    | tipo error ';' { yyerror("Error en declaración - identificador o sintaxis inválida"); yyerrok; }
     ;
 
 tipo:
-      TIPO_DATO { 
-        $$ = $1; 
-      }
+      TIPO_DATO { $$ = $1; }
     ;
 
 parametros:
-      /* vacío */ { 
-        $$ = NULL; 
-      }
+      /* vacío */ { $$ = NULL; }
     | lista_parametros
     ;
 
 lista_parametros:
-      tipo IDENTIFICADOR { 
-        $$ = add_param(NULL, $1, $2); 
-      }
-    | lista_parametros ',' tipo IDENTIFICADOR { 
-        $$ = add_param($1, $3, $4); 
-      }
-    | lista_parametros tipo IDENTIFICADOR {
-        yyerror("Error en lista de parámetros - falta coma ',' entre parámetros");
-        $$ = NULL;
-        yyerrok;
-      }
+      tipo IDENTIFICADOR { $$ = add_param(NULL, $1, $2); }
+    | lista_parametros ',' tipo IDENTIFICADOR { $$ = add_param($1, $3, $4); }
+    | lista_parametros tipo IDENTIFICADOR { yyerror("Error en lista de parámetros - falta coma ','"); $$ = NULL; yyerrok; }
     ;
 
 compound_statement:
       '{' block_items_opt '}'
-    | '{' block_items_opt error { 
-        yyerror("Error en bloque - falta llave de cierre '}'"); 
-        yyerrok; 
-      }
-    | '{' error '}' { 
-        yyerror("Error dentro del bloque - contenido inválido"); 
-        yyerrok; 
-      }
+    | '{' block_items_opt error { yyerror("Error en bloque - falta llave de cierre '}'"); yyerrok; }
+    | '{' error '}' { yyerror("Error dentro del bloque - contenido inválido"); yyerrok; }
     ;
 
 block_items_opt:
@@ -186,24 +140,13 @@ block_items:
 block_item:
       declaracion_local
     | sentencia
-    | error ';' {
-        yyerror("Error en sentencia - recuperando en ';'");
-        yyerrok;
-      }
+    | error ';' { yyerror("Error en sentencia - recuperando en ';'"); yyerrok; }
     ;
 
 declaracion_local:
-      tipo IDENTIFICADOR ';' { 
-        add_variable($2, $1); 
-      }
-    | IDENTIFICADOR IDENTIFICADOR ';' {
-        yyerror("Tipo de dato no válido o no reconocido");
-        yyerrok;
-      }
-    | tipo error ';' { 
-        yyerror("Error en declaración local"); 
-        yyerrok; 
-      }
+      tipo IDENTIFICADOR ';' { add_variable($2, $1); }
+    | IDENTIFICADOR IDENTIFICADOR ';' { yyerror("Tipo no válido"); yyerrok; }
+    | tipo error ';' { yyerror("Error en declaración local"); yyerrok; }
     ;
 
 sentencia:
@@ -211,37 +154,9 @@ sentencia:
     | expresion ';'
     | IF '(' expresion ')' sentencia %prec LOWER_THAN_ELSE
     | IF '(' expresion ')' sentencia ELSE sentencia
-    | IF '(' error ')' sentencia { 
-        yyerror("Error en condición de IF - expresión inválida"); 
-        yyerrok; 
-      }
-    | IF '(' expresion error { 
-        yyerror("Error en IF - falta paréntesis de cierre ')'"); 
-        yyerrok; 
-      }
     | WHILE '(' expresion ')' sentencia
-    | WHILE '(' error ')' sentencia { 
-        yyerror("Error en condición de WHILE - expresión inválida"); 
-        yyerrok; 
-      }
-    | WHILE '(' expresion error { 
-        yyerror("Error en WHILE - falta paréntesis de cierre ')'"); 
-        yyerrok; 
-      }
     | DO sentencia WHILE '(' expresion ')' ';'
-    | DO sentencia WHILE '(' error ')' ';' { 
-        yyerror("Error en condición de DO-WHILE - expresión inválida"); 
-        yyerrok; 
-      }
-    | DO sentencia WHILE '(' expresion error ';' { 
-        yyerror("Error en DO-WHILE - falta paréntesis de cierre ')'"); 
-        yyerrok; 
-      }
     | FOR '(' for_init_opt ';' expresion_opt ';' expresion_opt ')' sentencia
-    | FOR '(' error ')' sentencia { 
-        yyerror("Error en estructura FOR"); 
-        yyerrok; 
-      }
     | RETURN expresion_opt ';'
     | compound_statement
     ;
@@ -253,232 +168,125 @@ expresion_opt:
 
 for_init_opt:
       /* vacío */
-    | tipo IDENTIFICADOR { 
-        add_variable($2, $1); 
-      }
+    | tipo IDENTIFICADOR { add_variable($2, $1); }
     | expresion
     ;
 
 expresion:
-      assignment_expression
-    | expresion ',' assignment_expression
+      assignment_expression { $$ = $1; }
+    | expresion ',' assignment_expression { $$ = $3; }
     ;
 
 assignment_expression:
-      logical_or_expression
-    | IDENTIFICADOR '=' assignment_expression
-    | IDENTIFICADOR ASIG_SUMA assignment_expression
-    | IDENTIFICADOR ASIG_RESTA assignment_expression
-    | IDENTIFICADOR ASIG_MULT assignment_expression
-    | IDENTIFICADOR ASIG_DIV assignment_expression
-    | IDENTIFICADOR ASIG_MOD assignment_expression
-    | IDENTIFICADOR ASIG_AND assignment_expression
-    | IDENTIFICADOR ASIG_XOR assignment_expression
-    | IDENTIFICADOR ASIG_OR assignment_expression
-    | IDENTIFICADOR ASIG_SHIFT_IZQ assignment_expression
-    | IDENTIFICADOR ASIG_SHIFT_DER assignment_expression
-    | CONST_INT '=' assignment_expression {
-        yyerror("Error: no se puede asignar a una constante numérica");
-        yyerrok;
-      }
-    | CONST_REAL '=' assignment_expression {
-        yyerror("Error: no se puede asignar a una constante numérica");
-        yyerrok;
-      }
-    | CONST_CHAR '=' assignment_expression {
-        yyerror("Error: no se puede asignar a una constante de tipo char");
-        yyerrok;
-      }
-    | STRING_LITERAL '=' assignment_expression {
-        yyerror("Error: no se puede asignar a un literal de cadena");
-        yyerrok;
+      logical_or_expression { $$ = $1; }
+    | IDENTIFICADOR '=' assignment_expression {
+          const char *tipoVar = get_symbol_type(&symbol_table, $1);
+          const char *tipoExpr = $3;
+
+          if (!tipoVar) {
+              fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Variable '%s' no declarada.\n", yylloc.first_line, $1);
+              semantic_errors++;
+          }
+
+          if (tipoVar && tipoExpr && strcmp(tipoVar, tipoExpr) != 0) {
+              fprintf(stderr,
+                  "ERROR_SEMANTICO [Línea: %d]: Asignación incompatible: '%s' es '%s', se intenta asignar '%s'.\n",
+                  yylloc.first_line, $1, tipoVar, tipoExpr);
+              semantic_errors++;
+          }
+
+          $$ = tipoVar ? strdup(tipoVar) : strdup("int");
       }
     ;
 
 logical_or_expression:
-      logical_and_expression
-    | logical_or_expression OR_OP logical_and_expression
-    ;
-
-logical_and_expression:
-      bitwise_or_expression
-    | logical_and_expression AND_OP bitwise_or_expression
-    ;
-
-bitwise_or_expression:
-      bitwise_xor_expression
-    | bitwise_or_expression '|' bitwise_xor_expression
-    ;
-
-bitwise_xor_expression:
-      bitwise_and_expression
-    | bitwise_xor_expression '^' bitwise_and_expression
-    ;
-
-bitwise_and_expression:
-      equality_expression
-    | bitwise_and_expression '&' equality_expression
-    ;
-
-equality_expression:
-      relational_expression
-    | equality_expression EQ_OP relational_expression
-    | equality_expression NE_OP relational_expression
-    ;
-
-relational_expression:
-      shift_expression
-    | relational_expression '<' shift_expression
-    | relational_expression '>' shift_expression
-    | relational_expression LE_OP shift_expression
-    | relational_expression GE_OP shift_expression
-    ;
-
-shift_expression:
-      additive_expression
-    | shift_expression SHIFT_IZQ additive_expression
-    | shift_expression SHIFT_DER additive_expression
-    ;
-
-additive_expression:
-      multiplicative_expression
-    | additive_expression '+' multiplicative_expression
-    | additive_expression '-' multiplicative_expression
-    ;
-
-multiplicative_expression:
-      unary_expression
-    | multiplicative_expression '*' unary_expression
-    | multiplicative_expression '/' unary_expression
-    | multiplicative_expression '%' unary_expression
-    ;
-
-unary_expression:
-      postfix_expression
-    | INCREMENTO IDENTIFICADOR
-    | DECREMENTO IDENTIFICADOR
-    | '-' unary_expression %prec UMINUS
-    | '!' unary_expression
-    | '~' unary_expression
-    | '&' unary_expression
-    | '*' unary_expression
-    ;
-
-postfix_expression:
-      primary_expression
-    | postfix_expression '[' expresion ']'
-    | postfix_expression '(' argument_list_opt ')'
-    | postfix_expression '.' IDENTIFICADOR
-    | postfix_expression PTR_OP IDENTIFICADOR
-    | postfix_expression INCREMENTO
-    | postfix_expression DECREMENTO
-    ;
-
-argument_list_opt:
-      /* vacío */
-    | argument_list
-    ;
-
-argument_list:
-      assignment_expression
-    | argument_list ',' assignment_expression
+      primary_expression { $$ = $1; }
     ;
 
 primary_expression:
-      IDENTIFICADOR
-    | CONST_INT
-    | CONST_REAL
-    | CONST_CHAR
-    | STRING_LITERAL
-    | '(' expresion ')'
+      IDENTIFICADOR {
+          if (!is_declared(&symbol_table, $1)) {
+              fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Variable '%s' usada sin declarar.\n", yylloc.first_line, $1);
+              semantic_errors++;
+          }
+          const char *t = get_symbol_type(&symbol_table, $1);
+          $$ = t ? strdup(t) : strdup("int");
+      }
+    | CONST_INT { $$ = strdup("int"); }
+    | CONST_REAL { $$ = strdup("float"); }
+    | CONST_CHAR { $$ = strdup("char"); }
+    | STRING_LITERAL { $$ = strdup("string"); }
+    | '(' expresion ')' { $$ = $2; }
     ;
 
 %%
 
+/* ======================= C CODE ======================= */
+
 void yyerror(const char *s) {
-    /* Evitar múltiples errores en la misma línea */
-    if (yylloc.first_line == last_error_line) {
-        return;
-    }
-    
+    if (yylloc.first_line == last_error_line) return;
     last_error_line = yylloc.first_line;
     error_count++;
-    
-    fprintf(stderr, "ERROR_SINTACTICO [Línea: %d - Columna: %d]: %s", 
-            yylloc.first_line, yylloc.first_column, s);
-    if (yytext && yytext[0] != '\0') {
-        fprintf(stderr, " (cerca de '%s')", yytext);
-    }
-    fprintf(stderr, "\n");
+    fprintf(stderr, "ERROR_SINTACTICO [Línea: %d]: %s (cerca de '%s')\n",
+            yylloc.first_line, s, yytext);
 }
 
 void add_variable(char *name, char *type) {
-    /* Verificar si ya está declarada */
     if (is_declared(&symbol_table, name)) {
-        fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Variable '%s' ya fue declarada\n", 
-                yylloc.first_line, name);
-        error_count++;
-        exit(1);  // Terminar al encontrar error semántico
+        fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Variable '%s' ya declarada.\n", yylloc.first_line, name);
+        semantic_errors++;
+        return;
     }
-    
-    /* Agregar a la tabla de símbolos */
-    add_symbol_name(&symbol_table, name);
-    printf("  [INFO] Variable declarada: '%s' de tipo '%s' (línea %d)\n", 
-           name, type, yylloc.first_line);
+    add_symbol(&symbol_table, name, type, SYM_VAR);
+    printf("  [INFO] Variable declarada: '%s' de tipo '%s' (línea %d)\n", name, type, yylloc.first_line);
 }
 
 void add_function(char *name, char *return_type, char *params) {
-    printf("  [INFO] Función declarada: '%s' retorna '%s' (línea %d)\n", 
-           name, return_type, yylloc.first_line);
-    if (params) {
-        printf("         Parámetros: %s\n", params);
+    if (is_declared(&symbol_table, name)) {
+        fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Función '%s' ya declarada.\n", yylloc.first_line, name);
+        semantic_errors++;
+        return;
     }
+    add_symbol(&symbol_table, name, return_type, SYM_FUNC);
+    printf("  [INFO] Función declarada: '%s' retorna '%s' (línea %d)\n", name, return_type, yylloc.first_line);
+    if (params) printf("         Parámetros: %s\n", params);
 }
 
 char* add_param(char *existing, char *type, char *name) {
     static char buffer[1024];
-    if (existing == NULL) {
-        snprintf(buffer, sizeof(buffer), "%s %s", type, name);
-    } else {
-        snprintf(buffer, sizeof(buffer), "%s, %s %s", existing, type, name);
-    }
+    if (existing == NULL) snprintf(buffer, sizeof(buffer), "%s %s", type, name);
+    else snprintf(buffer, sizeof(buffer), "%s, %s %s", existing, type, name);
     return strdup(buffer);
 }
 
 int main(int argc, char **argv) {
     if (argc < 2) {
-        fprintf(stderr, "Uso: %s <archivo_fuente.c>\n", argv[0]);
+        fprintf(stderr, "Uso: %s <archivo>\n", argv[0]);
         return 1;
     }
 
     FILE *f = fopen(argv[1], "r");
-    if (!f) {
-        perror("No se pudo abrir el archivo");
-        return 1;
-    }
-    
-    /* Inicializar tabla de símbolos */
+    if (!f) { perror("No se pudo abrir el archivo"); return 1; }
+
     init_symbol_table(&symbol_table);
-    
     yyin = f;
-    
-    yylloc.first_line = yylloc.last_line = 1;
-    yylloc.first_column = yylloc.last_column = 1;
-    
+
     printf("=== Iniciando análisis de: %s ===\n\n", argv[1]);
-    
     int parse_result = yyparse();
-    
     fclose(f);
-    
+
     printf("\n=== Resultado del análisis ===\n");
-    if (parse_result == 0 && error_count == 0) {
+    if (parse_result == 0 && error_count == 0)
         printf("✓ Análisis sintáctico finalizado: archivo válido.\n");
-        printf("  - Total de errores: 0\n");
-        return 0;
-    } else {
-        printf("✗ Análisis sintáctico finalizado con errores.\n");
-        printf("  - Total de errores detectados: %d\n", error_count);
-        return 1;
-    }
+    else
+        printf("✗ Errores sintácticos detectados: %d\n", error_count);
+
+    printf("\n=== Resultado del análisis semántico ===\n");
+    print_symbol_table(&symbol_table);
+    if (semantic_errors > 0)
+        printf("✗ Se detectaron %d errores semánticos.\n", semantic_errors);
+    else
+        printf("✓ Sin errores semánticos.\n");
+
+    return 0;
 }
