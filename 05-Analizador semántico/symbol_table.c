@@ -16,13 +16,13 @@ int is_declared(SymbolTable *table, const char *name)
     {
         if (strcmp(table->symbols[i].name, name) == 0)
         {
-            return 1; // Ya existe
+            return 1;
         }
     }
-    return 0; // No existe
+    return 0;
 }
 
-/* Agregar un símbolo (variable o función) */
+/* Agregar un símbolo (variable o función simple) */
 void add_symbol(SymbolTable *table, const char *name, const char *type, SymbolKind kind)
 {
     if (table->count < MAX_SYMBOLS)
@@ -30,6 +30,27 @@ void add_symbol(SymbolTable *table, const char *name, const char *type, SymbolKi
         table->symbols[table->count].name = strdup(name);
         table->symbols[table->count].type = strdup(type);
         table->symbols[table->count].kind = kind;
+        table->symbols[table->count].param_count = 0;
+        table->count++;
+    }
+}
+
+/* Agregar función con información de parámetros */
+void add_function_with_params(SymbolTable *table, const char *name, const char *return_type, ParamInfo *params, int param_count)
+{
+    if (table->count < MAX_SYMBOLS)
+    {
+        table->symbols[table->count].name = strdup(name);
+        table->symbols[table->count].type = strdup(return_type);
+        table->symbols[table->count].kind = SYM_FUNC;
+        table->symbols[table->count].param_count = param_count;
+        
+        for (int i = 0; i < param_count && i < MAX_PARAMS; i++)
+        {
+            table->symbols[table->count].params[i].type = strdup(params[i].type);
+            table->symbols[table->count].params[i].name = strdup(params[i].name);
+        }
+        
         table->count++;
     }
 }
@@ -44,7 +65,7 @@ const char* get_symbol_type(SymbolTable *table, const char *name)
             return table->symbols[i].type;
         }
     }
-    return NULL; // No encontrado
+    return NULL;
 }
 
 /* Obtener tipo de símbolo (variable o función) */
@@ -57,17 +78,94 @@ SymbolKind get_symbol_kind(SymbolTable *table, const char *name)
             return table->symbols[i].kind;
         }
     }
-    return SYM_VAR; // Por defecto
+    return SYM_VAR;
+}
+
+/* Obtener símbolo completo */
+Symbol* get_symbol(SymbolTable *table, const char *name)
+{
+    for (int i = 0; i < table->count; i++)
+    {
+        if (strcmp(table->symbols[i].name, name) == 0)
+        {
+            return &table->symbols[i];
+        }
+    }
+    return NULL;
+}
+
+/* Verificar compatibilidad de tipos */
+int are_types_compatible(const char *type1, const char *type2)
+{
+    if (type1 == NULL || type2 == NULL)
+        return 0;
+    
+    if (strcmp(type1, type2) == 0)
+        return 1;
+    
+    if ((strcmp(type1, "int") == 0 && strcmp(type2, "char") == 0) ||
+        (strcmp(type1, "char") == 0 && strcmp(type2, "int") == 0))
+        return 1;
+    
+    if ((strcmp(type1, "float") == 0 && strcmp(type2, "double") == 0) ||
+        (strcmp(type1, "double") == 0 && strcmp(type2, "float") == 0))
+        return 1;
+    
+    return 0;
+}
+
+/* Obtener tipo resultado de una operación */
+const char* get_operation_result_type(const char *type1, const char *type2, const char *op)
+{
+    if (type1 == NULL || type2 == NULL)
+        return "int"; // Default
+    
+    if (strcmp(op, "<") == 0 || strcmp(op, ">") == 0 || 
+        strcmp(op, "<=") == 0 || strcmp(op, ">=") == 0 ||
+        strcmp(op, "==") == 0 || strcmp(op, "!=") == 0 ||
+        strcmp(op, "&&") == 0 || strcmp(op, "||") == 0)
+        return "int";
+    
+    if (strcmp(type1, "double") == 0 || strcmp(type2, "double") == 0)
+        return "double";
+    
+    if (strcmp(type1, "float") == 0 || strcmp(type2, "float") == 0)
+        return "float";
+    
+    if (strcmp(type1, "long") == 0 || strcmp(type2, "long") == 0)
+        return "long";
+    
+    return "int";
 }
 
 /* Mostrar contenido de la tabla (para depuración o informe) */
 void print_symbol_table(SymbolTable *table)
 {
     printf("\n--- Tabla de símbolos ---\n");
-    for (int i = 0; i < table->count; i++)
-    {
-        const char *tipoSimbolo = (table->symbols[i].kind == SYM_FUNC) ? "función" : "variable";
-        printf("  %-15s | %-8s | %s\n", table->symbols[i].name, table->symbols[i].type, tipoSimbolo);
+    if (table->count == 0) {
+        printf("    (vacía).\n");
     }
+    else {
+        for (int i = 0; i < table->count; i++) {
+            if (table->symbols[i].kind == SYM_FUNC) {
+                printf(" FUNCIÓN: %-20s | Retorna: %-12s \n", table->symbols[i].name, table->symbols[i].type);
+                if (table->symbols[i].param_count > 0) {
+                    printf("• Parámetros: \n");
+                    for (int j = 0; j < table->symbols[i].param_count; j++) {
+                        printf("    - %-10s | %-10s \n",
+                               table->symbols[i].params[j].type,
+                               table->symbols[i].params[j].name);
+                    }
+                }
+                else {
+                    printf("    (sin parámetros). \n");
+                }
+            }
+            else {
+                printf(" VARIABLE: %-20s | Tipo: %-12s \n", table->symbols[i].name, table->symbols[i].type);
+            }
+        }
+    }
+    
     printf("--------------------------\n");
 }

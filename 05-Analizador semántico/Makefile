@@ -1,67 +1,171 @@
-# Makefile para Analizador Semántico (Flex + Bison)
+# ====================================================================
+# 🧠 Makefile — Analizador Semántico (Flex + Bison)
+# TP #5 - Sintaxis y Semántica de los Lenguajes
+# ====================================================================
 
-.PHONY: all clean test help
+# -----------------------------
+# CONFIGURACIÓN
+# -----------------------------
+CC              := gcc
+CFLAGS          := -Wall -Wextra
+FLEX            := flex
+BISON           := bison
+BISON_FLAGS     := -d -v
 
-# Compilación del analizador
-all: analizador
+EXECUTABLE      := analizador
+PRUEBAS_DIR     := pruebas
 
-analizador: lex.yy.o parser.tab.o symbol_table.o
-	gcc lex.yy.o parser.tab.o symbol_table.o -o analizador
-	@echo "✓ Analizador compilado exitosamente"
+SCANNER         := scanner.l
+PARSER          := parser.y
+SYMBOL_TABLE_C  := symbol_table.c
+SYMBOL_TABLE_H  := symbol_table.h
 
-lex.yy.o: lex.yy.c parser.tab.h
-	gcc -c lex.yy.c
-	@echo "✓ Lexer compilado"
+LEX_OUTPUT      := lex.yy.c
+PARSER_OUTPUT_C := parser.tab.c
+PARSER_OUTPUT_H := parser.tab.h
+PARSER_VERBOSE  := parser.output
 
-parser.tab.o: parser.tab.c
-	gcc -c parser.tab.c
-	@echo "✓ Parser compilado"
+OBJS := lex.yy.o parser.tab.o symbol_table.o
 
-symbol_table.o: symbol_table.c symbol_table.h
-	gcc -c symbol_table.c
-	@echo "✓ Tabla de símbolos compilada"
+# -----------------------------
+# COLORES Y ESTILOS
+# -----------------------------
+GREEN  := \033[1;32m
+RED    := \033[1;31m
+BLUE   := \033[1;34m
+YELLOW := \033[1;33m
+CYAN   := \033[1;36m
+RESET  := \033[0m
+BOLD   := \033[1m
 
-lex.yy.c: scanner.l
-	flex scanner.l
-	@echo "✓ Lexer generado con Flex"
+# -----------------------------
+# OBJETIVO POR DEFECTO
+# -----------------------------
+.PHONY: all clean test test-validos test-errores help info
+all: $(EXECUTABLE)
 
-parser.tab.c parser.tab.h: parser.y
-	bison -d -v parser.y
-	@echo "✓ Parser generado con Bison"
+# -----------------------------
+# COMPILACIÓN DEL EJECUTABLE
+# -----------------------------
+$(EXECUTABLE): $(OBJS)
+	@echo "$(BLUE)🔨 Enlazando ejecutable...$(RESET)"
+	$(CC) $(CFLAGS) $(OBJS) -o $@
+	@echo "$(GREEN)✅ Analizador compilado exitosamente: ./$(EXECUTABLE)$(RESET)\n"
 
-# Test con archivos de la carpeta pruebas/
-test: analizador
-	@if [ -d "pruebas" ]; then \
-		echo "=============================================="; \
-		echo "Probando archivos en carpeta pruebas/"; \
-		echo "=============================================="; \
-		echo ""; \
-		for file in pruebas/*.c; do \
-			if [ -f "$$file" ]; then \
-				echo "----------------------------------------"; \
-				echo "Probando: $$file"; \
-				echo "----------------------------------------"; \
-				./analizador "$$file" || true; \
-				echo ""; \
+# -----------------------------
+# COMPILACIÓN DE OBJETOS
+# -----------------------------
+lex.yy.o: $(LEX_OUTPUT) $(PARSER_OUTPUT_H)
+	@echo "$(CYAN)📝 Compilando lexer...$(RESET)"
+	$(CC) $(CFLAGS) -c $(LEX_OUTPUT)
+
+parser.tab.o: $(PARSER_OUTPUT_C)
+	@echo "$(CYAN)📝 Compilando parser...$(RESET)"
+	$(CC) $(CFLAGS) -c $(PARSER_OUTPUT_C)
+
+symbol_table.o: $(SYMBOL_TABLE_C) $(SYMBOL_TABLE_H)
+	@echo "$(CYAN)📝 Compilando tabla de símbolos...$(RESET)"
+	$(CC) $(CFLAGS) -c $(SYMBOL_TABLE_C)
+
+# -----------------------------
+# GENERACIÓN DE CÓDIGO (Flex y Bison)
+# -----------------------------
+$(LEX_OUTPUT): $(SCANNER)
+	@echo "$(YELLOW)⚙️  Generando lexer con Flex...$(RESET)"
+	$(FLEX) $<
+
+$(PARSER_OUTPUT_C) $(PARSER_OUTPUT_H): $(PARSER)
+	@echo "$(YELLOW)⚙️  Generando parser con Bison...$(RESET)"
+	$(BISON) $(BISON_FLAGS) $<
+
+# -----------------------------
+# PRUEBAS
+# -----------------------------
+define ejecutar_pruebas
+	@echo ""
+	@echo "$(BOLD)📂 Ejecutando pruebas en '$(1)'...$(RESET)\n"
+	@if [ -d "$(PRUEBAS_DIR)" ]; then \
+		shopt -s nullglob; \
+		total=0; passed=0; failed=0; \
+		for file in $(PRUEBAS_DIR)/$(1); do \
+			total=$$((total+1)); \
+			echo "$(BLUE)📄 Probando: $$file$(RESET)"; \
+			if ./$(EXECUTABLE) "$$file"; then \
+				echo "$(GREEN)✔ OK$(RESET)\n"; \
+				passed=$$((passed+1)); \
+			else \
+				echo "$(RED)✖ Falló$(RESET)\n"; \
+				failed=$$((failed+1)); \
 			fi; \
 		done; \
+		echo "$(BOLD)📊 Resultado:$(RESET) $$passed pasaron / $$failed fallaron (de $$total)\n"; \
 	else \
-		echo "ERROR: No existe la carpeta pruebas/"; \
+		echo "$(RED)❌ ERROR: No existe la carpeta $(PRUEBAS_DIR)/$(RESET)"; \
+		echo "   Crea la carpeta con: mkdir $(PRUEBAS_DIR)"; \
 		exit 1; \
 	fi
+endef
 
-# Ayuda
-help:
-	@echo "=========================================="
-	@echo "Comandos disponibles:"
-	@echo "=========================================="
-	@echo ""
-	@echo "  make              - Compilar el analizador"
-	@echo "  make test         - Probar con archivos en pruebas/"
-	@echo "  make clean        - Limpiar archivos generados"
-	@echo ""
+test: $(EXECUTABLE)
+	$(call ejecutar_pruebas,*.c)
 
-# Limpieza
+test-validos: $(EXECUTABLE)
+	$(call ejecutar_pruebas,*valido*.c)
+
+test-errores: $(EXECUTABLE)
+	$(call ejecutar_pruebas,*error*.c)
+
+# -----------------------------
+# LIMPIEZA
+# -----------------------------
 clean:
-	rm -f analizador lex.yy.c lex.yy.o parser.tab.c parser.tab.o parser.tab.h parser.output symbol_table.o
-	@echo "✓ Archivos de compilación eliminados"
+	@echo "$(YELLOW)🧹 Limpiando archivos generados...$(RESET)"
+	rm -f $(LEX_OUTPUT) $(PARSER_OUTPUT_C) $(PARSER_OUTPUT_H) $(PARSER_VERBOSE)
+	rm -f $(OBJS) $(EXECUTABLE)
+	@echo "$(GREEN)✅ Archivos de compilación eliminados.$(RESET)"
+
+# -----------------------------
+# AYUDA
+# -----------------------------
+help:
+	@echo ""
+	@echo "$(BOLD)📚 COMANDOS DISPONIBLES$(RESET)"
+	@echo ""
+	@echo "  make                → Compila el analizador"
+	@echo "  make clean          → Limpia archivos generados"
+	@echo "  make test           → Ejecuta todas las pruebas"
+	@echo "  make test-validos   → Ejecuta solo pruebas válidas"
+	@echo "  make test-errores   → Ejecuta solo pruebas con errores"
+	@echo "  make info           → Muestra información del proyecto"
+	@echo "  ./analizador <archivo.c> → Ejecuta el analizador manualmente"
+	@echo ""
+
+# -----------------------------
+# INFORMACIÓN DEL PROYECTO
+# -----------------------------
+info:
+	@echo ""
+	@echo "$(BOLD)ℹ️  INFORMACIÓN DEL PROYECTO$(RESET)"
+	@echo ""
+	@echo "  Proyecto:   Analizador Léxico, Sintáctico y Semántico"
+	@echo "  TP:         #5 - Análisis Semántico"
+	@echo "  Lenguaje:   Subconjunto de C"
+	@echo "  Herramientas: Flex + Bison + GCC"
+	@echo ""
+	@echo "$(BOLD)Validaciones semánticas:$(RESET)"
+	@echo "  ✓ Doble declaración"
+	@echo "  ✓ Variables o funciones no declaradas"
+	@echo "  ✓ Tipos incompatibles y errores de parámetros"
+	@echo "  ✓ Uso incorrecto de operadores"
+	@echo ""
+	@echo "$(BOLD)Estructura:$(RESET)"
+	@echo "  - scanner.l        → Analizador léxico"
+	@echo "  - parser.y         → Analizador sintáctico/semántico"
+	@echo "  - symbol_table.*   → Tabla de símbolos"
+	@echo "  - pruebas/         → Casos de prueba"
+	@echo ""
+
+# -----------------------------
+# DEPENDENCIAS Y POLÍTICAS
+# -----------------------------
+.SECONDARY: $(LEX_OUTPUT) $(PARSER_OUTPUT_C) $(PARSER_OUTPUT_H)
