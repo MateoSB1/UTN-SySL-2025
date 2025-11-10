@@ -13,21 +13,25 @@ void yyerror(const char *s);
 void add_variable(char *name, char *type);
 void add_function(char *name, char *return_type, ParamInfo *params, int param_count);
 void parse_params_list(const char *params_str, ParamInfo *params, int *count);
-void check_function_call(char *name, int arg_count, char **arg_types);
 
-/* Tabla de símbolos global */
 SymbolTable symbol_table;
-
-/* Contadores globales */
 int error_count = 0;
 int semantic_errors = 0;
 int last_error_line = -1;
 %}
 
+%code requires {
+    #include "symbol_table.h"
+    
+    typedef struct {
+        ParamInfo params[MAX_PARAMS];
+        int param_count;
+    } FuncParamsInfo;
+}
+
 %define parse.error verbose
 %locations
 
-/* Tipos de valor semántico */
 %union {
     char *id;
     int intval;
@@ -37,22 +41,20 @@ int last_error_line = -1;
         char **types;
         int count;
     } arg_list;
+    FuncParamsInfo func_params;
 }
 
-/* Tokens con tipos */
 %token <id> IDENTIFICADOR STRING_LITERAL TIPO_DATO
 %token <intval> CONST_INT
 %token <realval> CONST_REAL
 %token <charval> CONST_CHAR
 
-/* Palabras reservadas */
 %token IF ELSE WHILE FOR DO RETURN
 %token SWITCH CASE DEFAULT BREAK CONTINUE GOTO
 %token CONST VOLATILE
 %token STATIC EXTERN AUTO REGISTER
 %token TYPEDEF SIZEOF
 
-/* Operadores multi-carácter */
 %token SHIFT_IZQ SHIFT_DER 
 %token EQ_OP NE_OP LE_OP GE_OP 
 %token AND_OP OR_OP
@@ -60,7 +62,6 @@ int last_error_line = -1;
 %token ASIG_SUMA ASIG_RESTA ASIG_MULT ASIG_DIV ASIG_MOD
 %token ASIG_AND ASIG_XOR ASIG_OR ASIG_SHIFT_IZQ ASIG_SHIFT_DER
 
-/* Precedencia y asociatividad */
 %left OR_OP
 %left AND_OP
 %left '|'
@@ -74,18 +75,17 @@ int last_error_line = -1;
 %right '!' '~' UMINUS
 %right '=' ASIG_SUMA ASIG_RESTA ASIG_MULT ASIG_DIV ASIG_MOD ASIG_AND ASIG_XOR ASIG_OR ASIG_SHIFT_IZQ ASIG_SHIFT_DER
 
-/* Dangling else */
 %nonassoc LOWER_THAN_ELSE
 %nonassoc ELSE
 
-/* No terminales con tipo */
-%type <id> tipo parametros lista_parametros expresion assignment_expression 
+%type <id> tipo expresion assignment_expression 
 %type <id> logical_or_expression logical_and_expression bitwise_or_expression
 %type <id> bitwise_xor_expression bitwise_and_expression equality_expression
 %type <id> relational_expression shift_expression additive_expression
 %type <id> multiplicative_expression unary_expression postfix_expression
-%type <id> primary_expression
+%type <id> primary_expression parametros lista_parametros
 %type <arg_list> argument_list argument_list_opt
+%type <func_params> parametros_con_info
 
 %%
 
@@ -109,17 +109,36 @@ declaracion_externa:
       tipo IDENTIFICADOR ';' { 
           add_variable($2, $1); 
       }
-    | tipo IDENTIFICADOR '(' parametros ')' ';' { 
-          ParamInfo params[MAX_PARAMS];
-          int param_count = 0;
-          if ($4) parse_params_list($4, params, &param_count);
-          add_function($2, $1, params, param_count); 
+    | tipo IDENTIFICADOR '=' assignment_expression ';' {  /* NUEVA: Declaración con inicialización */
+          add_variable($2, $1);
+          const char *tipoExpr = $4;
+          if (tipoExpr && !are_types_compatible($1, tipoExpr)) {
+              fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Inicialización incompatible: '%s' es '%s', se intenta asignar '%s'.\n",
+                      yylloc.first_line, $2, $1, tipoExpr);
+              semantic_errors++;
+          }
       }
-    | tipo IDENTIFICADOR '(' parametros ')' compound_statement { 
-          ParamInfo params[MAX_PARAMS];
-          int param_count = 0;
-          if ($4) parse_params_list($4, params, &param_count);
-          add_function($2, $1, params, param_count); 
+    | tipo IDENTIFICADOR '[' CONST_INT ']' ';' {  /* NUEVA: Array */
+          add_variable($2, $1);
+          printf("  [INFO] Array declarado: '%s[%d]' de tipo '%s' (línea %d, scope %d)\n", 
+                 $2, $4, $1, yylloc.first_line, symbol_table.current_scope);
+      }
+    | tipo IDENTIFICADOR '[' CONST_INT ']' '=' '{' initializer_list '}' ';' {  /* NUEVA: Array con init */
+          add_variable($2, $1);
+          printf("  [INFO] Array declarado e inicializado: '%s[%d]' de tipo '%s' (línea %d, scope %d)\n", 
+                 $2, $4, $1, yylloc.first_line, symbol_table.current_scope);
+      }
+    | tipo IDENTIFICADOR '(' parametros_con_info ')' ';' { 
+          add_function($2, $1, $4.params, $4.param_count);
+      }
+    | tipo IDENTIFICADOR '(' parametros_con_info ')' {
+          add_function($2, $1, $4.params, $4.param_count);
+          enter_scope(&symbol_table);
+          for (int i = 0; i < $4.param_count; i++) {
+              add_symbol(&symbol_table, $4.params[i].name, $4.params[i].type, SYM_VAR);
+          }
+      } compound_statement {
+          exit_scope(&symbol_table);
       }
     | tipo IDENTIFICADOR '(' error ')' ';' {
           yyerror("Error en lista de parámetros de función");
@@ -153,6 +172,16 @@ parametros:
     | lista_parametros
     ;
 
+parametros_con_info:
+      /* vacío */ { 
+          $$.param_count = 0;
+      }
+    | lista_parametros {
+          $$.param_count = 0;
+          if ($1) parse_params_list($1, $$.params, &$$.param_count);
+      }
+    ;
+
 lista_parametros:
       tipo IDENTIFICADOR { 
           $$ = malloc(256);
@@ -170,14 +199,10 @@ lista_parametros:
     ;
 
 compound_statement:
-      '{' block_items_opt '}'
-    | '{' block_items_opt error { 
-          yyerror("Error en bloque - falta llave de cierre '}'"); 
-          yyerrok; 
-      }
-    | '{' error '}' { 
-          yyerror("Error dentro del bloque - contenido inválido"); 
-          yyerrok; 
+      '{' {
+          enter_scope(&symbol_table);
+      } block_items_opt '}' {
+          exit_scope(&symbol_table);
       }
     ;
 
@@ -201,7 +226,28 @@ block_item:
     ;
 
 declaracion_local:
-      tipo IDENTIFICADOR ';' { add_variable($2, $1); }
+      tipo IDENTIFICADOR ';' { 
+          add_variable($2, $1); 
+      }
+    | tipo IDENTIFICADOR '=' assignment_expression ';' {  /* NUEVA: Declaración local con init */
+          add_variable($2, $1);
+          const char *tipoExpr = $4;
+          if (tipoExpr && !are_types_compatible($1, tipoExpr)) {
+              fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Inicialización incompatible: '%s' es '%s', se intenta asignar '%s'.\n",
+                      yylloc.first_line, $2, $1, tipoExpr);
+              semantic_errors++;
+          }
+      }
+    | tipo IDENTIFICADOR '[' CONST_INT ']' ';' {  /* NUEVA: Array local */
+          add_variable($2, $1);
+          printf("  [INFO] Array local declarado: '%s[%d]' de tipo '%s' (línea %d, scope %d)\n", 
+                 $2, $4, $1, yylloc.first_line, symbol_table.current_scope);
+      }
+    | tipo IDENTIFICADOR '[' CONST_INT ']' '=' '{' initializer_list '}' ';' {  /* NUEVA */
+          add_variable($2, $1);
+          printf("  [INFO] Array local declarado e inicializado: '%s[%d]' de tipo '%s' (línea %d, scope %d)\n", 
+                 $2, $4, $1, yylloc.first_line, symbol_table.current_scope);
+      }
     | IDENTIFICADOR IDENTIFICADOR ';' {
           yyerror("Tipo de dato no válido o no reconocido");
           yyerrok;
@@ -212,6 +258,12 @@ declaracion_local:
       }
     ;
 
+/* NUEVA REGLA */
+initializer_list:
+      assignment_expression
+    | initializer_list ',' assignment_expression
+    ;
+
 sentencia:
       ';'
     | expresion ';'
@@ -220,8 +272,29 @@ sentencia:
     | WHILE '(' expresion ')' sentencia
     | DO sentencia WHILE '(' expresion ')' ';'
     | FOR '(' for_init_opt ';' expresion_opt ';' expresion_opt ')' sentencia
+    | SWITCH '(' expresion ')' '{' switch_body '}'  /* NUEVA */
+    | BREAK ';'  /* NUEVA */
+    | CONTINUE ';'  /* NUEVA */
     | RETURN expresion_opt ';'
     | compound_statement
+    | GOTO IDENTIFICADOR ';'  /* NUEVA */
+    | IDENTIFICADOR ':' sentencia  /* NUEVA: Label */
+    ;
+
+/* NUEVAS REGLAS para switch */
+switch_body:
+      /* vacío */
+    | switch_body case_statement
+    | switch_body default_statement
+    ;
+
+case_statement:
+      CASE CONST_INT ':' sentencia
+    | CASE CONST_CHAR ':' sentencia
+    ;
+
+default_statement:
+      DEFAULT ':' sentencia
     ;
 
 expresion_opt:
@@ -231,7 +304,18 @@ expresion_opt:
 
 for_init_opt:
       /* vacío */
-    | tipo IDENTIFICADOR { add_variable($2, $1); }
+    | tipo IDENTIFICADOR { 
+          add_variable($2, $1); 
+      }
+    | tipo IDENTIFICADOR '=' assignment_expression {  /* NUEVA: Init con valor en for */
+          add_variable($2, $1);
+          const char *tipoExpr = $4;
+          if (tipoExpr && !are_types_compatible($1, tipoExpr)) {
+              fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Inicialización incompatible en for: '%s' es '%s', se intenta asignar '%s'.\n",
+                      yylloc.first_line, $2, $1, tipoExpr);
+              semantic_errors++;
+          }
+      }
     | expresion
     ;
 
@@ -245,7 +329,6 @@ assignment_expression:
     | IDENTIFICADOR '=' assignment_expression {
           const char *tipoVar = get_symbol_type(&symbol_table, $1);
           const char *tipoExpr = $3;
-
           if (!tipoVar) {
               fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Variable '%s' no declarada.\n", 
                       yylloc.first_line, $1);
@@ -256,7 +339,6 @@ assignment_expression:
                   yylloc.first_line, $1, tipoVar, tipoExpr);
               semantic_errors++;
           }
-
           $$ = tipoVar ? strdup(tipoVar) : strdup("int");
       }
     | IDENTIFICADOR ASIG_SUMA assignment_expression {
@@ -304,12 +386,60 @@ assignment_expression:
           }
           $$ = tipoVar ? strdup(tipoVar) : strdup("int");
       }
+    | IDENTIFICADOR ASIG_AND assignment_expression {
+          const char *tipoVar = get_symbol_type(&symbol_table, $1);
+          if (!tipoVar) {
+              fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Variable '%s' no declarada.\n", 
+                      yylloc.first_line, $1);
+              semantic_errors++;
+          }
+          $$ = tipoVar ? strdup(tipoVar) : strdup("int");
+      }
+    | IDENTIFICADOR ASIG_XOR assignment_expression {
+          const char *tipoVar = get_symbol_type(&symbol_table, $1);
+          if (!tipoVar) {
+              fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Variable '%s' no declarada.\n", 
+                      yylloc.first_line, $1);
+              semantic_errors++;
+          }
+          $$ = tipoVar ? strdup(tipoVar) : strdup("int");
+      }
+    | IDENTIFICADOR ASIG_OR assignment_expression {
+          const char *tipoVar = get_symbol_type(&symbol_table, $1);
+          if (!tipoVar) {
+              fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Variable '%s' no declarada.\n", 
+                      yylloc.first_line, $1);
+              semantic_errors++;
+          }
+          $$ = tipoVar ? strdup(tipoVar) : strdup("int");
+      }
+    | IDENTIFICADOR ASIG_SHIFT_IZQ assignment_expression {
+          const char *tipoVar = get_symbol_type(&symbol_table, $1);
+          if (!tipoVar) {
+              fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Variable '%s' no declarada.\n", 
+                      yylloc.first_line, $1);
+              semantic_errors++;
+          }
+          $$ = tipoVar ? strdup(tipoVar) : strdup("int");
+      }
+    | IDENTIFICADOR ASIG_SHIFT_DER assignment_expression {
+          const char *tipoVar = get_symbol_type(&symbol_table, $1);
+          if (!tipoVar) {
+              fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Variable '%s' no declarada.\n", 
+                      yylloc.first_line, $1);
+              semantic_errors++;
+          }
+          $$ = tipoVar ? strdup(tipoVar) : strdup("int");
+      }
+    | logical_or_expression '?' expresion ':' assignment_expression {  /* NUEVA: Ternario */
+          $$ = strdup(get_operation_result_type($3, $5, "?:"));
+      }
     ;
 
 logical_or_expression:
       logical_and_expression { $$ = $1; }
     | logical_or_expression OR_OP logical_and_expression {
-          $$ = strdup("int"); // Resultado de operación lógica
+          $$ = strdup("int");
       }
     ;
 
@@ -400,7 +530,6 @@ multiplicative_expression:
           $$ = strdup(result_type);
       }
     | multiplicative_expression '%' unary_expression {
-          // Módulo solo aplica a enteros
           if (strcmp($1, "float") == 0 || strcmp($1, "double") == 0 ||
               strcmp($3, "float") == 0 || strcmp($3, "double") == 0) {
               fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Operador módulo no válido para tipos flotantes.\n",
@@ -411,7 +540,7 @@ multiplicative_expression:
       }
     ;
 
-unary_expression:
+  unary_expression:
       postfix_expression { $$ = $1; }
     | INCREMENTO IDENTIFICADOR {
           if (!is_declared(&symbol_table, $2)) {
@@ -441,10 +570,16 @@ unary_expression:
           $$ = strdup($2);
       }
     | '&' unary_expression {
-          $$ = strdup("int"); // Simplificación: devolvemos int para punteros
+          $$ = strdup("int");
       }
     | '*' unary_expression {
-          $$ = strdup("int"); // Simplificación para dereferencia
+          $$ = strdup("int");
+      }
+    | SIZEOF unary_expression {  /* NUEVA */
+          $$ = strdup("int");
+      }
+    | SIZEOF '(' tipo ')' {  /* NUEVA */
+          $$ = strdup("int");
       }
     ;
 
@@ -453,8 +588,7 @@ postfix_expression:
     | postfix_expression '[' expresion ']' {
           $$ = strdup($1);
       }
-    | postfix_expression '(' argument_list_opt ')' {
-          // Verificar llamada a función
+    | IDENTIFICADOR '(' argument_list_opt ')' {
           Symbol *func = get_symbol(&symbol_table, $1);
           if (!func) {
               fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Función '%s' no declarada.\n",
@@ -467,13 +601,11 @@ postfix_expression:
               semantic_errors++;
               $$ = strdup("int");
           } else {
-              // Verificar cantidad de parámetros
               if (func->param_count != $3.count) {
                   fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Función '%s' espera %d parámetros, se proporcionaron %d.\n",
                           yylloc.first_line, $1, func->param_count, $3.count);
                   semantic_errors++;
               } else {
-                  // Verificar tipos de parámetros
                   for (int i = 0; i < func->param_count; i++) {
                       if (!are_types_compatible(func->params[i].type, $3.types[i])) {
                           fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Parámetro %d de función '%s': se esperaba '%s', se proporcionó '%s'.\n",
@@ -482,14 +614,14 @@ postfix_expression:
                       }
                   }
               }
-              $$ = strdup(func->type); // Retorna el tipo de retorno de la función
+              $$ = strdup(func->type);
           }
       }
     | postfix_expression '.' IDENTIFICADOR {
-          $$ = strdup("int"); // Simplificación
+          $$ = strdup("int");
       }
     | postfix_expression PTR_OP IDENTIFICADOR {
-          $$ = strdup("int"); // Simplificación
+          $$ = strdup("int");
       }
     | postfix_expression INCREMENTO {
           $$ = strdup($1);
@@ -533,13 +665,12 @@ primary_expression:
     | CONST_INT { $$ = strdup("int"); }
     | CONST_REAL { $$ = strdup("float"); }
     | CONST_CHAR { $$ = strdup("char"); }
-    | STRING_LITERAL { $$ = strdup("char"); } // Strings son char* en C
+    | STRING_LITERAL { $$ = strdup("char"); }
     | '(' expresion ')' { $$ = $2; }
     ;
 
-%%
 
-/* ======================= C CODE ======================= */
+%%
 
 void yyerror(const char *s) {
     if (yylloc.first_line == last_error_line) return;
@@ -557,10 +688,8 @@ void parse_params_list(const char *params_str, ParamInfo *params, int *count) {
     char *token = strtok(str_copy, ",");
     
     while (token && *count < MAX_PARAMS) {
-        // Eliminar espacios iniciales
         while (*token == ' ') token++;
         
-        // Buscar el último espacio para separar tipo y nombre
         char *last_space = strrchr(token, ' ');
         if (last_space) {
             *last_space = '\0';
@@ -576,20 +705,20 @@ void parse_params_list(const char *params_str, ParamInfo *params, int *count) {
 }
 
 void add_variable(char *name, char *type) {
-    if (is_declared(&symbol_table, name)) {
-        fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Variable '%s' ya declarada.\n", 
+    if (is_declared_in_current_scope(&symbol_table, name)) {
+        fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Variable '%s' ya declarada en este scope.\n", 
                 yylloc.first_line, name);
         semantic_errors++;
         return;
     }
     add_symbol(&symbol_table, name, type, SYM_VAR);
-    printf("  [INFO] Variable declarada: '%s' de tipo '%s' (línea %d)\n", 
-           name, type, yylloc.first_line);
+    printf("  [INFO] Variable declarada: '%s' de tipo '%s' (línea %d, scope %d)\n", 
+           name, type, yylloc.first_line, symbol_table.current_scope);
 }
 
 void add_function(char *name, char *return_type, ParamInfo *params, int param_count) {
-    if (is_declared(&symbol_table, name)) {
-        fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Función '%s' ya declarada.\n", 
+    if (symbol_table.current_scope == 0 && is_function_signature_declared(&symbol_table, name, params, param_count)) {
+        fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Función '%s' con la misma firma ya declarada.\n", 
                 yylloc.first_line, name);
         semantic_errors++;
         return;

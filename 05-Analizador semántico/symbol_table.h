@@ -3,6 +3,7 @@
 
 #define MAX_SYMBOLS 1000
 #define MAX_PARAMS 10
+#define MAX_SCOPES 100
 
 /* Tipo de símbolo: variable o función */
 typedef enum {
@@ -19,21 +20,27 @@ typedef struct {
 /* Entrada individual en la tabla de símbolos */
 typedef struct {
     char *name;
-    char *type;           // tipo de dato (ej: int, char, float)
-    SymbolKind kind;      // SYM_VAR o SYM_FUNC
-    int param_count;      // cantidad de parámetros
-    ParamInfo params[MAX_PARAMS];  // información de parámetros
+    char *type;
+    SymbolKind kind;
+    int scope_level;      // nivel de scope (0 = global)
+    int param_count;
+    ParamInfo params[MAX_PARAMS];
 } Symbol;
 
-/* Tabla de símbolos */
+/* Tabla de símbolos con soporte para scopes */
 typedef struct {
     Symbol symbols[MAX_SYMBOLS];
     int count;
+    int current_scope;    // nivel de scope actual
 } SymbolTable;
 
 /* Funciones básicas */
 void init_symbol_table(SymbolTable *table);
+void enter_scope(SymbolTable *table);
+void exit_scope(SymbolTable *table);
 int is_declared(SymbolTable *table, const char *name);
+int is_declared_in_current_scope(SymbolTable *table, const char *name);
+int is_function_signature_declared(SymbolTable *table, const char *name, ParamInfo *params, int param_count);
 void add_symbol(SymbolTable *table, const char *name, const char *type, SymbolKind kind);
 void add_function_with_params(SymbolTable *table, const char *name, const char *return_type, ParamInfo *params, int param_count);
 const char* get_symbol_type(SymbolTable *table, const char *name);

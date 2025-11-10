@@ -1,11 +1,4 @@
-# ====================================================================
-# 🧠 Makefile — Analizador Semántico (Flex + Bison)
-# TP #5 - Sintaxis y Semántica de los Lenguajes
-# ====================================================================
-
-# -----------------------------
-# CONFIGURACIÓN
-# -----------------------------
+# ------------ CONFIGURACIÓN ------------
 CC              := gcc
 CFLAGS          := -Wall -Wextra
 FLEX            := flex
@@ -27,9 +20,7 @@ PARSER_VERBOSE  := parser.output
 
 OBJS := lex.yy.o parser.tab.o symbol_table.o
 
-# -----------------------------
-# COLORES Y ESTILOS
-# -----------------------------
+# -------- COLORES Y ESTILOS --------
 GREEN  := \033[1;32m
 RED    := \033[1;31m
 BLUE   := \033[1;34m
@@ -38,23 +29,17 @@ CYAN   := \033[1;36m
 RESET  := \033[0m
 BOLD   := \033[1m
 
-# -----------------------------
-# OBJETIVO POR DEFECTO
-# -----------------------------
+# ------------ OBJETIVO POR DEFECTO ------------
 .PHONY: all clean test test-validos test-errores help info
 all: $(EXECUTABLE)
 
-# -----------------------------
-# COMPILACIÓN DEL EJECUTABLE
-# -----------------------------
+# ------------ COMPILACIÓN DEL EJECUTABLE ------------
 $(EXECUTABLE): $(OBJS)
 	@echo "$(BLUE)🔨 Enlazando ejecutable...$(RESET)"
 	$(CC) $(CFLAGS) $(OBJS) -o $@
 	@echo "$(GREEN)✅ Analizador compilado exitosamente: ./$(EXECUTABLE)$(RESET)\n"
 
-# -----------------------------
-# COMPILACIÓN DE OBJETOS
-# -----------------------------
+# ------------ COMPILACIÓN DE OBJETOS ------------
 lex.yy.o: $(LEX_OUTPUT) $(PARSER_OUTPUT_H)
 	@echo "$(CYAN)📝 Compilando lexer...$(RESET)"
 	$(CC) $(CFLAGS) -c $(LEX_OUTPUT)
@@ -67,9 +52,7 @@ symbol_table.o: $(SYMBOL_TABLE_C) $(SYMBOL_TABLE_H)
 	@echo "$(CYAN)📝 Compilando tabla de símbolos...$(RESET)"
 	$(CC) $(CFLAGS) -c $(SYMBOL_TABLE_C)
 
-# -----------------------------
-# GENERACIÓN DE CÓDIGO (Flex y Bison)
-# -----------------------------
+# ------------ GENERACIÓN DE CÓDIGO (Flex y Bison) ------------
 $(LEX_OUTPUT): $(SCANNER)
 	@echo "$(YELLOW)⚙️  Generando lexer con Flex...$(RESET)"
 	$(FLEX) $<
@@ -78,9 +61,7 @@ $(PARSER_OUTPUT_C) $(PARSER_OUTPUT_H): $(PARSER)
 	@echo "$(YELLOW)⚙️  Generando parser con Bison...$(RESET)"
 	$(BISON) $(BISON_FLAGS) $<
 
-# -----------------------------
-# PRUEBAS
-# -----------------------------
+# ------------ PRUEBAS ------------
 define ejecutar_pruebas
 	@echo ""
 	@echo "$(BOLD)📂 Ejecutando pruebas en '$(1)'...$(RESET)\n"
@@ -115,18 +96,14 @@ test-validos: $(EXECUTABLE)
 test-errores: $(EXECUTABLE)
 	$(call ejecutar_pruebas,*error*.c)
 
-# -----------------------------
-# LIMPIEZA
-# -----------------------------
+# ------------ LIMPIEZA ------------
 clean:
 	@echo "$(YELLOW)🧹 Limpiando archivos generados...$(RESET)"
 	rm -f $(LEX_OUTPUT) $(PARSER_OUTPUT_C) $(PARSER_OUTPUT_H) $(PARSER_VERBOSE)
 	rm -f $(OBJS) $(EXECUTABLE)
 	@echo "$(GREEN)✅ Archivos de compilación eliminados.$(RESET)"
 
-# -----------------------------
-# AYUDA
-# -----------------------------
+# ------------ AYUDA ------------
 help:
 	@echo ""
 	@echo "$(BOLD)📚 COMANDOS DISPONIBLES$(RESET)"
@@ -140,9 +117,7 @@ help:
 	@echo "  ./analizador <archivo.c> → Ejecuta el analizador manualmente"
 	@echo ""
 
-# -----------------------------
-# INFORMACIÓN DEL PROYECTO
-# -----------------------------
+# ------------ INFORMACIÓN DEL PROYECTO ------------
 info:
 	@echo ""
 	@echo "$(BOLD)ℹ️  INFORMACIÓN DEL PROYECTO$(RESET)"
@@ -165,7 +140,5 @@ info:
 	@echo "  - pruebas/         → Casos de prueba"
 	@echo ""
 
-# -----------------------------
-# DEPENDENCIAS Y POLÍTICAS
-# -----------------------------
+# ------------ DEPENDENCIAS Y POLÍTICAS ------------
 .SECONDARY: $(LEX_OUTPUT) $(PARSER_OUTPUT_C) $(PARSER_OUTPUT_H)
