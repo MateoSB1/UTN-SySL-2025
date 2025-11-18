@@ -215,12 +215,19 @@ int are_types_compatible(const char *type1, const char *type2)
     if (strcmp(type1, type2) == 0)
         return 1;
 
+    // int ↔ char (compatibles)
     if ((strcmp(type1, "int") == 0 && strcmp(type2, "char") == 0) ||
         (strcmp(type1, "char") == 0 && strcmp(type2, "int") == 0))
         return 1;
 
+    // float ↔ double (compatibles)
     if ((strcmp(type1, "float") == 0 && strcmp(type2, "double") == 0) ||
         (strcmp(type1, "double") == 0 && strcmp(type2, "float") == 0))
+        return 1;
+
+    // int/char → float/double (promoción implícita permitida)
+    if ((strcmp(type1, "float") == 0 || strcmp(type1, "double") == 0) &&
+        (strcmp(type2, "int") == 0 || strcmp(type2, "char") == 0))
         return 1;
 
     return 0;

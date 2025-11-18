@@ -58,7 +58,13 @@ El proyecto extiende el analizador sintáctico del TP #4 agregando capacidades d
 - `Makefile`: Sistema de build que compila e integra todos los componentes
 
 **Validaciones semánticas implementadas:**
-- ✅ Detección de doble declaración de variables
+- ✅ Detección de doble declaración de variables y funciones
+- ✅ Control de tipos en asignaciones y expresiones
+- ✅ Validación de parámetros en llamadas a funciones (cantidad y tipos)
+- ✅ Control de operadores (módulo con flotantes)
+- ✅ Validación de variables y funciones declaradas
+- ✅ Validación de tipo de retorno de `main()` (debe ser `int`)
+- ✅ Validación de tipo de expresión en `return`
 
 ---
 
@@ -77,11 +83,16 @@ El proyecto extiende el analizador sintáctico del TP #4 agregando capacidades d
     ├── prueba-02-error-doble-declaracion.c
     ├── prueba-03-error-funcion-repetida.c
     ├── prueba-04-error-asignacion-incompatible.c
-    ├── prueba-05-valido-completo.c
-    ├── prueba-06-error-llamada-funcion.c
-    ├── prueba-07-error-modulo-flotante.c
-    ├── prueba-08-error-variable-no-declarada.c
-    └── prueba-09-error-funcion-no-declarada.c
+    ├── prueba-05-error-llamada-funcion.c.c
+    ├── prueba-06-error-modulo-flotante.c
+    ├── prueba-07-error-variable-no-declarada.c
+    ├── prueba-08-error-funcion-no-declarada.c
+    ├── prueba-09-error-main-no-retorna-int.c
+    ├── prueba-10-error-return-type.c
+    ├── prueba-11-error-void-return-valor.c
+    ├── prueba-12_error-int-sin-return.c
+    ├── prueba-13-valido-promocion-tipos.c
+    └── prueba-14-valido-return-correcto.c
 ```
 
 ---
@@ -138,268 +149,37 @@ El analizador imprime:
 
 ## Casos de Prueba
 
-### ✅ Prueba 01: Programa válido básico
-**Archivo:** `prueba-01-valido.c`
+### Resumen de Pruebas
 
-**Descripción:** Programa simple con declaraciones de variables, funciones y uso correcto de tipos.
+| # | Archivo | Tipo | Validación Semántica | Resultado Esperado |
+|---|---------|------|---------------------|-------------------|
+| 01 | `prueba-01-valido.c` | ✅ Válido | Programa básico sin errores | Sin errores |
+| 02 | `prueba-02-error-doble-declaracion.c` | ❌ Error | Doble declaración de variable | `Variable 'x' ya declarada` |
+| 03 | `prueba-03-error-funcion-repetida.c` | ❌ Error | Doble declaración de función | `Función 'sumar' con la misma firma ya declarada` |
+| 04 | `prueba-04-error-asignacion-incompatible.c` | ❌ Error | Asignación de tipos incompatibles | `Asignación incompatible: 'int' ← 'float'` |
+| 05 | `prueba-05-error-llamada-funcion.c.c` | ❌ Error | Parámetros incorrectos en llamada | `Función espera 2 parámetros, se proporcionaron 3` |
+| 06 | `prueba-06-error-modulo-flotante.c` | ❌ Error | Operador módulo con flotantes | `Operador módulo no válido para tipos flotantes` |
+| 07 | `prueba-07-error-variable-no-declarada.c` | ❌ Error | Variable no declarada | `Variable 'y' no declarada` |
+| 08 | `prueba-08-error-funcion-no-declarada.c` | ❌ Error | Función no declarada | `Función 'multiplicar' no declarada` |
+| 09 | `prueba-09-error-main-no-retorna-int.c` | ❌ Error | `main()` debe retornar `int` | `La función 'main' debe retornar 'int', no 'void'` |
+| 10 | `prueba-10-error-return-type.c` | ❌ Error | Tipo de retorno incompatible | `se esperaba 'int', se obtuvo 'float'` |
+| 11 | `prueba-11-error-void-return-valor.c` | ❌ Error | Función `void` retorna valor | `Función 'void' no debe retornar un valor` |
+| 12 | `prueba-12_error-int-sin-return.c` | ❌ Error | Función sin retornar valor | `Función debe retornar un valor de tipo 'int'` |
+| 13 | `prueba-13-valido-promocion-tipos.c` | ✅ Válido | Promoción implícita `int→float` | Sin errores |
+| 14 | `prueba-14-valido-return-correcto.c` | ✅ Válido | Returns con tipos correctos | Sin errores |
 
-**Contenido:**
-```c
-int x;
-float y;
+### Ejecución de Pruebas
 
-int suma(int a, int b) {
-    int resultado;
-    resultado = a + b;
-    return resultado;
-}
+Para ejecutar todas las pruebas automáticamente:
 
-float multiplicar(float a, float b) {
-    return a * b;
-}
-
-int main() {
-    int z;
-    float w;
-
-    x = 10;
-    y = 3.14;
-    z = suma(5, 3);
-    w = multiplicar(2.5, 4.0);
-
-    return 0;
-}
+```bash
+make test
 ```
 
-**Resultado esperado:** ✓ Análisis exitoso sin errores
-
-**Salida:**
+**Salida esperada:**
 ```
-✓ Análisis sintáctico: EXITOSO
-✓ Análisis semántico: EXITOSO
-
-TABLA DE SÍMBOLOS:
-- Variables: x (int), y (float), z (int), w (float), resultado (int)
-- Funciones: suma(int, int) -> int, multiplicar(float, float) -> float, main() -> int
-```
-
----
-
-### ❌ Prueba 02: Error - Doble declaración de variable
-**Archivo:** `prueba-02-error-doble-declaracion.c`
-
-**Descripción:** Detecta cuando una variable se declara dos veces.
-
-**Contenido:**
-```c
-int x;
-float y;
-int x; // ERROR: x ya fue declarada
-```
-
-**Resultado esperado:** ✗ Error semántico
-
-**Salida:**
-```
-ERROR_SEMANTICO [Línea: 3]: Variable 'x' ya declarada.
-```
-
----
-
-### ❌ Prueba 03: Error - Función declarada dos veces
-**Archivo:** `prueba-03-error-funcion-repetida.c`
-
-**Descripción:** Detecta redeclaración de funciones.
-
-**Contenido:**
-```c
-int sumar(int a, int b) {
-    return a + b;
-}
-
-float sumar(float x, float y) {  // ERROR
-    return x + y;
-}
-```
-
-**Resultado esperado:** ✗ Error semántico
-
-**Salida:**
-```
-ERROR_SEMANTICO [Línea: 5]: Función 'sumar' ya declarada.
-```
-
----
-
-### ❌ Prueba 04: Error - Asignación incompatible
-**Archivo:** `prueba-04-error-asignacion-incompatible.c`
-
-**Descripción:** Detecta asignación de tipos incompatibles (sin conversión implícita).
-
-**Contenido:**
-```c
-int x;
-float y;
-x = y;  // ERROR: asignación incompatible
-```
-
-**Resultado esperado:** ✗ Error semántico
-
-**Salida:**
-```
-ERROR_SEMANTICO [Línea: 3]: Asignación incompatible: 'x' es 'int', se intenta asignar 'float'.
-```
-
-**Nota:** El analizador permite conversiones implícitas válidas en C (`int ↔ char`, `float ↔ double`), pero no permite `int ↔ float` sin cast explícito.
-
----
-
-### ✅ Prueba 05: Programa completo válido
-**Archivo:** `prueba-05-valido-completo.c`
-
-**Descripción:** Programa más complejo con múltiples funciones, estructuras de control y operaciones.
-
-**Características:**
-- Variables globales y locales
-- Múltiples funciones con parámetros
-- Estructuras de control: `if-else`, `while`, `do-while`, `for`
-- Llamadas a funciones con parámetros correctos
-- Operaciones aritméticas válidas
-
-**Resultado esperado:** ✓ Análisis exitoso
-
----
-
-### ❌ Prueba 06: Error - Parámetros incorrectos en llamada a función
-**Archivo:** `prueba-06-error-llamada-funcion.c`
-
-**Descripción:** Detecta errores en llamadas a funciones.
-
-**Errores detectados:**
-1. Tipo de parámetro incorrecto
-2. Cantidad incorrecta de parámetros (demasiados)
-3. Cantidad incorrecta de parámetros (pocos)
-
-**Contenido:**
-```c
-int suma(int a, int b) {
-    return a + b;
-}
-
-int main() {
-    int x;
-    float y;
-    int z;
-    
-    x = 10;
-    y = 3.14;
-    
-    z = suma(x, y);      // ERROR: float en lugar de int
-    z = suma(1, 2, 3);   // ERROR: 3 args en lugar de 2
-    z = suma(5);         // ERROR: 1 arg en lugar de 2
-    
-    return 0;
-}
-```
-
-**Resultado esperado:** ✗ Múltiples errores semánticos
-
-**Salida:**
-```
-ERROR_SEMANTICO [Línea: 13]: Parámetro 2 de función 'suma': se esperaba 'int', se proporcionó 'float'.
-ERROR_SEMANTICO [Línea: 14]: Función 'suma' espera 2 parámetros, se proporcionaron 3.
-ERROR_SEMANTICO [Línea: 15]: Función 'suma' espera 2 parámetros, se proporcionaron 1.
-```
-
----
-
-### ❌ Prueba 07: Error - Operador módulo con flotantes
-**Archivo:** `prueba-07-error-modulo-flotante.c`
-
-**Descripción:** El operador `%` solo es válido para tipos enteros.
-
-**Contenido:**
-```c
-int main() {
-    float x;
-    float y;
-    float z;
-    
-    x = 10.5;
-    y = 3.2;
-    
-    z = x % y;  // ERROR: módulo no válido para float
-    
-    return 0;
-}
-```
-
-**Resultado esperado:** ✗ Error semántico
-
-**Salida:**
-```
-ERROR_SEMANTICO [Línea: 9]: Operador módulo no válido para tipos flotantes.
-```
-
----
-
-### ❌ Prueba 08: Error - Variable no declarada
-**Archivo:** `prueba-08-error-variable-no-declarada.c`
-
-**Descripción:** Detecta uso de variables sin declarar.
-
-**Contenido:**
-```c
-int main() {
-    int x;
-    
-    x = 10;
-    y = 20;              // ERROR: 'y' no declarada
-    resultado = x + y;   // ERROR: 'resultado' no declarada
-    
-    return 0;
-}
-```
-
-**Resultado esperado:** ✗ Múltiples errores semánticos
-
-**Salida:**
-```
-ERROR_SEMANTICO [Línea: 5]: Variable 'y' no declarada.
-ERROR_SEMANTICO [Línea: 6]: Variable 'resultado' usada sin declarar.
-ERROR_SEMANTICO [Línea: 6]: Variable 'y' usada sin declarar.
-```
-
----
-
-### ❌ Prueba 09: Error - Función no declarada
-**Archivo:** `prueba-09-error-funcion-no-declarada.c`
-
-**Descripción:** Detecta llamadas a funciones no declaradas.
-
-**Contenido:**
-```c
-int main() {
-    int x;
-    int y;
-    int z;
-    
-    x = 10;
-    y = 20;
-    
-    z = multiplicar(x, y);    // ERROR: función no declarada
-    z = calcular(x, y, 5);    // ERROR: función no declarada
-    
-    return 0;
-}
-```
-
-**Resultado esperado:** ✗ Errores semánticos
-
-**Salida:**
-```
-ERROR_SEMANTICO [Línea: 9]: Función 'multiplicar' no declarada.
-ERROR_SEMANTICO [Línea: 10]: Función 'calcular' no declarada.
+📊 Resultado: 14 pasaron / 0 fallaron (de 14)
+✓ Todas las pruebas pasaron
 ```
 
 ---
@@ -422,15 +202,19 @@ Se utiliza para todas las validaciones semánticas:
 
 ### Conversiones Implícitas Permitidas
 ```
-int ↔ char      (permitido)
-float ↔ double  (permitido)
+int ↔ char      (bidireccional)
+float ↔ double  (bidireccional)
+int → float     (promoción permitida)
+int → double    (promoción permitida)
+char → float    (promoción permitida)
+char → double   (promoción permitida)
 ```
 
 ### Conversiones NO Permitidas sin cast
 ```
-int ↔ float     (requiere cast explícito)
-int ↔ double    (requiere cast explícito)
-char ↔ float    (requiere cast explícito)
+float → int     (requiere cast explícito - pérdida de precisión)
+double → int    (requiere cast explícito - pérdida de precisión)
+float → char    (requiere cast explícito)
 ```
 
 ### Promoción en Operaciones Aritméticas
@@ -477,5 +261,9 @@ Los operadores `<`, `>`, `<=`, `>=`, `==`, `!=`, `&&`, `||` siempre retornan `in
 - ✓ Cantidad incorrecta de parámetros en llamadas
 - ✓ Tipos incorrectos de parámetros en llamadas
 - ✓ Operador módulo con tipos flotantes
+- ✓ Función `main()` debe retornar `int`
+- ✓ Tipo de retorno incompatible en funciones
+- ✓ Función `void` retorna valor
+- ✓ Función no-void sin retornar valor
 
 ---

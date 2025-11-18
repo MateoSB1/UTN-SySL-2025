@@ -18,6 +18,7 @@ SymbolTable symbol_table;
 int error_count = 0;
 int semantic_errors = 0;
 int last_error_line = -1;
+char *current_function_return_type = NULL;  // Tipo de retorno de la función actual
 %}
 
 %code requires {
@@ -78,7 +79,7 @@ int last_error_line = -1;
 %nonassoc LOWER_THAN_ELSE
 %nonassoc ELSE
 
-%type <id> tipo expresion assignment_expression 
+%type <id> tipo expresion assignment_expression expresion_opt
 %type <id> logical_or_expression logical_and_expression bitwise_or_expression
 %type <id> bitwise_xor_expression bitwise_and_expression equality_expression
 %type <id> relational_expression shift_expression additive_expression
@@ -133,12 +134,14 @@ declaracion_externa:
       }
     | tipo IDENTIFICADOR '(' parametros_con_info ')' {
           add_function($2, $1, $4.params, $4.param_count);
+          current_function_return_type = $1;
           enter_scope(&symbol_table);
           for (int i = 0; i < $4.param_count; i++) {
               add_symbol(&symbol_table, $4.params[i].name, $4.params[i].type, SYM_VAR);
           }
       } compound_statement {
           exit_scope(&symbol_table);
+          current_function_return_type = NULL;
       }
     | tipo IDENTIFICADOR '(' error ')' ';' {
           yyerror("Error en lista de parámetros de función");
@@ -275,7 +278,30 @@ sentencia:
     | SWITCH '(' expresion ')' '{' switch_body '}'  /* NUEVA */
     | BREAK ';'  /* NUEVA */
     | CONTINUE ';'  /* NUEVA */
-    | RETURN expresion_opt ';'
+    | RETURN expresion_opt ';' {
+          // Validar tipo de retorno
+          if (current_function_return_type != NULL) {
+              const char *expr_type = $2;
+              // Si la función retorna void, no debería haber expresión
+              if (strcmp(current_function_return_type, "void") == 0 && expr_type != NULL) {
+                  fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Función 'void' no debe retornar un valor.\n",
+                          yylloc.first_line);
+                  semantic_errors++;
+              }
+              // Si la función NO retorna void, debe haber expresión y ser compatible
+              else if (strcmp(current_function_return_type, "void") != 0) {
+                  if (expr_type == NULL) {
+                      fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Función debe retornar un valor de tipo '%s'.\n",
+                              yylloc.first_line, current_function_return_type);
+                      semantic_errors++;
+                  } else if (!are_types_compatible(current_function_return_type, expr_type)) {
+                      fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Tipo de retorno incompatible: se esperaba '%s', se obtuvo '%s'.\n",
+                              yylloc.first_line, current_function_return_type, expr_type);
+                      semantic_errors++;
+                  }
+              }
+          }
+      }
     | compound_statement
     | GOTO IDENTIFICADOR ';'  /* NUEVA */
     | IDENTIFICADOR ':' sentencia  /* NUEVA: Label */
@@ -298,8 +324,8 @@ default_statement:
     ;
 
 expresion_opt:
-      /* vacío */
-    | expresion
+      /* vacío */ { $$ = NULL; }
+    | expresion { $$ = $1; }
     ;
 
 for_init_opt:
