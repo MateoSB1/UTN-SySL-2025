@@ -717,6 +717,14 @@ void add_variable(char *name, char *type) {
 }
 
 void add_function(char *name, char *return_type, ParamInfo *params, int param_count) {
+    // Validar que main() retorne int
+    if (strcmp(name, "main") == 0 && strcmp(return_type, "int") != 0) {
+        fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: La función 'main' debe retornar 'int', no '%s'.\n", 
+                yylloc.first_line, return_type);
+        semantic_errors++;
+        return;
+    }
+    
     if (symbol_table.current_scope == 0 && is_function_signature_declared(&symbol_table, name, params, param_count)) {
         fprintf(stderr, "ERROR_SEMANTICO [Línea: %d]: Función '%s' con la misma firma ya declarada.\n", 
                 yylloc.first_line, name);
