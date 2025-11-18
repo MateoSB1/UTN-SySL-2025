@@ -42,7 +42,7 @@ $(EXECUTABLE): $(OBJS)
 # ------------ COMPILACIÓN DE OBJETOS ------------
 lex.yy.o: $(LEX_OUTPUT) $(PARSER_OUTPUT_H)
 	@echo "$(CYAN)📝 Compilando lexer...$(RESET)"
-	$(CC) $(CFLAGS) -c $(LEX_OUTPUT)
+	$(CC) $(CFLAGS) -Wno-sign-compare -c $(LEX_OUTPUT)
 
 parser.tab.o: $(PARSER_OUTPUT_C)
 	@echo "$(CYAN)📝 Compilando parser...$(RESET)"
@@ -71,15 +71,31 @@ define ejecutar_pruebas
 		for file in $(PRUEBAS_DIR)/$(1); do \
 			total=$$((total+1)); \
 			echo "$(BLUE)📄 Probando: $$file$(RESET)"; \
-			if ./$(EXECUTABLE) "$$file"; then \
-				echo "$(GREEN)✔ OK$(RESET)\n"; \
-				passed=$$((passed+1)); \
+			if [[ "$$file" == *"error"* ]]; then \
+				if ./$(EXECUTABLE) "$$file" > /dev/null 2>&1; then \
+					echo "$(RED)✖ Falló (debería detectar errores)$(RESET)\n"; \
+					failed=$$((failed+1)); \
+				else \
+					echo "$(GREEN)✔ OK (errores detectados correctamente)$(RESET)\n"; \
+					passed=$$((passed+1)); \
+				fi; \
 			else \
-				echo "$(RED)✖ Falló$(RESET)\n"; \
-				failed=$$((failed+1)); \
+				if ./$(EXECUTABLE) "$$file" > /dev/null 2>&1; then \
+					echo "$(GREEN)✔ OK (código válido)$(RESET)\n"; \
+					passed=$$((passed+1)); \
+				else \
+					echo "$(RED)✖ Falló (debería ser válido)$(RESET)\n"; \
+					failed=$$((failed+1)); \
+				fi; \
 			fi; \
 		done; \
-		echo "$(BOLD)📊 Resultado:$(RESET) $$passed pasaron / $$failed fallaron (de $$total)\n"; \
+		echo "$(BOLD)📊 Resultado:$(RESET) $$passed pasaron / $$failed fallaron (de $$total)"; \
+		if [ $$failed -gt 0 ]; then \
+			echo "$(RED)✗ Algunas pruebas fallaron$(RESET)\n"; \
+			exit 1; \
+		else \
+			echo "$(GREEN)✓ Todas las pruebas pasaron$(RESET)\n"; \
+		fi; \
 	else \
 		echo "$(RED)❌ ERROR: No existe la carpeta $(PRUEBAS_DIR)/$(RESET)"; \
 		echo "   Crea la carpeta con: mkdir $(PRUEBAS_DIR)"; \

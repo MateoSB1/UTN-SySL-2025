@@ -10,6 +10,23 @@ void init_symbol_table(SymbolTable *table)
     table->current_scope = 0;
 }
 
+/* Liberar toda la memoria de la tabla de símbolos */
+void cleanup_symbol_table(SymbolTable *table)
+{
+    for (int i = 0; i < table->count; i++)
+    {
+        free(table->symbols[i].name);
+        free(table->symbols[i].type);
+        for (int j = 0; j < table->symbols[i].param_count; j++)
+        {
+            free(table->symbols[i].params[j].type);
+            free(table->symbols[i].params[j].name);
+        }
+    }
+    table->count = 0;
+    table->current_scope = 0;
+}
+
 /* Entrar a un nuevo scope */
 void enter_scope(SymbolTable *table)
 {
@@ -19,25 +36,32 @@ void enter_scope(SymbolTable *table)
 /* Salir del scope actual (eliminar símbolos del scope) */
 void exit_scope(SymbolTable *table)
 {
-    if (table->current_scope > 0) {
+    if (table->current_scope > 0)
+    {
         // Eliminar símbolos del scope actual
         int i = 0;
-        while (i < table->count) {
-            if (table->symbols[i].scope_level == table->current_scope) {
+        while (i < table->count)
+        {
+            if (table->symbols[i].scope_level == table->current_scope)
+            {
                 // Liberar memoria
                 free(table->symbols[i].name);
                 free(table->symbols[i].type);
-                for (int j = 0; j < table->symbols[i].param_count; j++) {
+                for (int j = 0; j < table->symbols[i].param_count; j++)
+                {
                     free(table->symbols[i].params[j].type);
                     free(table->symbols[i].params[j].name);
                 }
-                
+
                 // Mover todos los símbolos posteriores una posición atrás
-                for (int j = i; j < table->count - 1; j++) {
+                for (int j = i; j < table->count - 1; j++)
+                {
                     table->symbols[j] = table->symbols[j + 1];
                 }
                 table->count--;
-            } else {
+            }
+            else
+            {
                 i++;
             }
         }
@@ -51,7 +75,7 @@ int is_declared(SymbolTable *table, const char *name)
     // Buscar desde el scope más interno hacia afuera
     for (int i = table->count - 1; i >= 0; i--)
     {
-        if (strcmp(table->symbols[i].name, name) == 0 && 
+        if (strcmp(table->symbols[i].name, name) == 0 &&
             table->symbols[i].scope_level <= table->current_scope)
         {
             return 1;
@@ -65,7 +89,7 @@ int is_function_signature_declared(SymbolTable *table, const char *name, ParamIn
 {
     for (int i = 0; i < table->count; i++)
     {
-        if (strcmp(table->symbols[i].name, name) == 0 && 
+        if (strcmp(table->symbols[i].name, name) == 0 &&
             table->symbols[i].kind == SYM_FUNC)
         {
             // Mismo nombre de función encontrado
@@ -96,7 +120,7 @@ int is_declared_in_current_scope(SymbolTable *table, const char *name)
 {
     for (int i = 0; i < table->count; i++)
     {
-        if (strcmp(table->symbols[i].name, name) == 0 && 
+        if (strcmp(table->symbols[i].name, name) == 0 &&
             table->symbols[i].scope_level == table->current_scope)
         {
             return 1;
@@ -129,23 +153,23 @@ void add_function_with_params(SymbolTable *table, const char *name, const char *
         table->symbols[table->count].kind = SYM_FUNC;
         table->symbols[table->count].scope_level = table->current_scope;
         table->symbols[table->count].param_count = param_count;
-        
+
         for (int i = 0; i < param_count && i < MAX_PARAMS; i++)
         {
             table->symbols[table->count].params[i].type = strdup(params[i].type);
             table->symbols[table->count].params[i].name = strdup(params[i].name);
         }
-        
+
         table->count++;
     }
 }
 
 /* Obtener tipo de un símbolo (busca desde scope interno hacia afuera) */
-const char* get_symbol_type(SymbolTable *table, const char *name)
+const char *get_symbol_type(SymbolTable *table, const char *name)
 {
     for (int i = table->count - 1; i >= 0; i--)
     {
-        if (strcmp(table->symbols[i].name, name) == 0 && 
+        if (strcmp(table->symbols[i].name, name) == 0 &&
             table->symbols[i].scope_level <= table->current_scope)
         {
             return table->symbols[i].type;
@@ -159,7 +183,7 @@ SymbolKind get_symbol_kind(SymbolTable *table, const char *name)
 {
     for (int i = table->count - 1; i >= 0; i--)
     {
-        if (strcmp(table->symbols[i].name, name) == 0 && 
+        if (strcmp(table->symbols[i].name, name) == 0 &&
             table->symbols[i].scope_level <= table->current_scope)
         {
             return table->symbols[i].kind;
@@ -169,11 +193,11 @@ SymbolKind get_symbol_kind(SymbolTable *table, const char *name)
 }
 
 /* Obtener símbolo completo */
-Symbol* get_symbol(SymbolTable *table, const char *name)
+Symbol *get_symbol(SymbolTable *table, const char *name)
 {
     for (int i = table->count - 1; i >= 0; i--)
     {
-        if (strcmp(table->symbols[i].name, name) == 0 && 
+        if (strcmp(table->symbols[i].name, name) == 0 &&
             table->symbols[i].scope_level <= table->current_scope)
         {
             return &table->symbols[i];
@@ -187,42 +211,42 @@ int are_types_compatible(const char *type1, const char *type2)
 {
     if (type1 == NULL || type2 == NULL)
         return 0;
-    
+
     if (strcmp(type1, type2) == 0)
         return 1;
-    
+
     if ((strcmp(type1, "int") == 0 && strcmp(type2, "char") == 0) ||
         (strcmp(type1, "char") == 0 && strcmp(type2, "int") == 0))
         return 1;
-    
+
     if ((strcmp(type1, "float") == 0 && strcmp(type2, "double") == 0) ||
         (strcmp(type1, "double") == 0 && strcmp(type2, "float") == 0))
         return 1;
-    
+
     return 0;
 }
 
 /* Obtener tipo resultado de una operación */
-const char* get_operation_result_type(const char *type1, const char *type2, const char *op)
+const char *get_operation_result_type(const char *type1, const char *type2, const char *op)
 {
     if (type1 == NULL || type2 == NULL)
         return "int";
-    
-    if (strcmp(op, "<") == 0 || strcmp(op, ">") == 0 || 
+
+    if (strcmp(op, "<") == 0 || strcmp(op, ">") == 0 ||
         strcmp(op, "<=") == 0 || strcmp(op, ">=") == 0 ||
         strcmp(op, "==") == 0 || strcmp(op, "!=") == 0 ||
         strcmp(op, "&&") == 0 || strcmp(op, "||") == 0)
         return "int";
-    
+
     if (strcmp(type1, "double") == 0 || strcmp(type2, "double") == 0)
         return "double";
-    
+
     if (strcmp(type1, "float") == 0 || strcmp(type2, "float") == 0)
         return "float";
-    
+
     if (strcmp(type1, "long") == 0 || strcmp(type2, "long") == 0)
         return "long";
-    
+
     return "int";
 }
 
@@ -230,32 +254,40 @@ const char* get_operation_result_type(const char *type1, const char *type2, cons
 void print_symbol_table(SymbolTable *table)
 {
     printf("\n--- Tabla de símbolos ---\n");
-    if (table->count == 0) {
+    if (table->count == 0)
+    {
         printf("    (vacía).\n");
     }
-    else {
-        for (int i = 0; i < table->count; i++) {
-            if (table->symbols[i].kind == SYM_FUNC) {
-                printf(" FUNCIÓN: %-20s | Retorna: %-12s | Scope: %d\n", 
+    else
+    {
+        for (int i = 0; i < table->count; i++)
+        {
+            if (table->symbols[i].kind == SYM_FUNC)
+            {
+                printf(" FUNCIÓN: %-20s | Retorna: %-12s | Scope: %d\n",
                        table->symbols[i].name, table->symbols[i].type, table->symbols[i].scope_level);
-                if (table->symbols[i].param_count > 0) {
+                if (table->symbols[i].param_count > 0)
+                {
                     printf("• Parámetros: \n");
-                    for (int j = 0; j < table->symbols[i].param_count; j++) {
+                    for (int j = 0; j < table->symbols[i].param_count; j++)
+                    {
                         printf("    - %-10s | %-10s \n",
                                table->symbols[i].params[j].type,
                                table->symbols[i].params[j].name);
                     }
                 }
-                else {
+                else
+                {
                     printf("    (sin parámetros). \n");
                 }
             }
-            else {
-                printf(" VARIABLE: %-20s | Tipo: %-12s | Scope: %d\n", 
+            else
+            {
+                printf(" VARIABLE: %-20s | Tipo: %-12s | Scope: %d\n",
                        table->symbols[i].name, table->symbols[i].type, table->symbols[i].scope_level);
             }
         }
     }
-    
+
     printf("--------------------------\n");
 }

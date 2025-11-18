@@ -1,4 +1,6 @@
 %option noyywrap
+%option nounput
+%option noinput
 
 %{
 #include <stdio.h>
@@ -39,7 +41,7 @@ ID_CONT     [a-zA-Z0-9_]
 }
 
 "/*"([^*]|\*+[^*/])*\*+\/  { 
-    for (int i = 0; i < yyleng; i++) {
+    for (size_t i = 0; i < yyleng; i++) {
         if (yytext[i] == '\n') {
             line_num++;
             actualizarLocationsNuevaFila();

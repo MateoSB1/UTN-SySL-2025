@@ -757,5 +757,8 @@ int main(int argc, char **argv) {
     else
         printf("✓ Sin errores semánticos.\n");
 
-    return 0;
+    cleanup_symbol_table(&symbol_table);
+    
+    // Retornar código de error si hubo errores sintácticos o semánticos
+    return (error_count > 0 || semantic_errors > 0) ? 1 : 0;
 }
